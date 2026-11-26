@@ -1,0 +1,29 @@
+# Unity-generated folders
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# IDE files generated for Unity
+/.vs/
+/.idea/
+/*.csproj
+/*.sln
+/*.slnx
+/*.unityproj
+/*.user
+/*.userprefs
+/*.suo
+
+# Local build output
+/*.apk
+/*.aab
+/*.unitypackage
+/*.unitypackage.meta
+/*.app/
+/*.log
