@@ -2,7 +2,7 @@
 
 > A relaxing pixel art color-by-number game where you paint cars and build your own garage collection.
 
-Name: İslam Soylu · Student No: [ ] · GitHub: IslamSoylu  
+Name: Muhammet İslam Soylu · Student No: 240404024 · GitHub: IslamSoylu  
 Unity version: 6000.4.7f1  
 Figma board: [link]
 
