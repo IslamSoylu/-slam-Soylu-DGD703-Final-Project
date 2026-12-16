@@ -1,5 +1,5 @@
 {
     "name": "PixelGarage.PlayModeTests",
-    "references": ["UnityEngine.UI"],
+    "references": ["UnityEngine.UI", "Unity.InputSystem"],
     "optionalUnityReferences": ["TestAssemblies"]
 }

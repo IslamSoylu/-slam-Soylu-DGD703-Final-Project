@@ -8,7 +8,27 @@ public sealed class PaintingScrollRect : ScrollRect
     internal Func<Vector2, Camera, bool> CanStartStroke;
     internal Action<Vector2, Vector2, Camera> PaintStroke;
 
+    internal Action<float, Vector2, Camera> Wheel;
+
     internal bool PanOnly { get; set; }
+
+    // While two fingers are zooming, a single finger neither paints nor pans.
+    internal bool Pinching
+    {
+        get => pinching;
+        set
+        {
+            pinching = value;
+            if (!value)
+                return;
+
+            brushPointer = null;
+            panPointer = null;
+            StopMovement();
+        }
+    }
+
+    private bool pinching;
 
     private int? brushPointer;
     private int? panPointer;
@@ -23,7 +43,7 @@ public sealed class PaintingScrollRect : ScrollRect
 
     public override void OnBeginDrag(PointerEventData eventData)
     {
-        if (brushPointer.HasValue || panPointer.HasValue)
+        if (Pinching || brushPointer.HasValue || panPointer.HasValue)
             return;
 
         if (!PanOnly && eventData.button == PointerEventData.InputButton.Left && CanStartStroke(eventData.pressPosition, eventData.pressEventCamera))
@@ -65,6 +85,9 @@ public sealed class PaintingScrollRect : ScrollRect
             panPointer = null;
         }
     }
+
+    public override void OnScroll(PointerEventData eventData) =>
+        Wheel?.Invoke(eventData.scrollDelta.y, eventData.position, eventData.enterEventCamera);
 
     protected override void OnDisable()
     {

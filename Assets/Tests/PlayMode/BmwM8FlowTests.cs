@@ -1,6 +1,8 @@
 using System.Collections;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
@@ -41,6 +43,46 @@ public sealed class BmwM8FlowTests
         }
         PlayerPrefs.Save();
     }
+
+    [UnityTest]
+    public IEnumerator TwoFingersZoomTheBoard()
+    {
+        // Batch mode has no focused Game view, so let simulated input through anyway.
+        var background = InputSystem.settings.backgroundBehavior;
+        var editorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        var touchscreen = InputSystem.AddDevice<Touchscreen>();
+        yield return SceneManager.LoadSceneAsync("Game");
+        yield return null;
+        Click("GermanCars");
+        Click("BmwM4Button");
+        yield return null;
+        var grid = GameObject.Find("PixelGrid").GetComponent<RectTransform>();
+        float fitted = grid.rect.width;
+        Vector2 middle = ScreenCenter(GameObject.Find("BoardViewport").transform);
+
+        Finger(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Began, middle + Vector2.left * 50);
+        Finger(touchscreen, 2, UnityEngine.InputSystem.TouchPhase.Began, middle + Vector2.right * 50);
+        yield return null;
+        yield return null;
+        Finger(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Moved, middle + Vector2.left * 100);
+        Finger(touchscreen, 2, UnityEngine.InputSystem.TouchPhase.Moved, middle + Vector2.right * 100);
+        yield return null;
+        yield return null;
+        Assert.That(touchscreen.touches[1].press.isPressed, Is.True, "second finger arrives");
+        Assert.That(grid.rect.width, Is.EqualTo(fitted * 2).Within(1f));
+
+        Finger(touchscreen, 1, UnityEngine.InputSystem.TouchPhase.Ended, middle);
+        Finger(touchscreen, 2, UnityEngine.InputSystem.TouchPhase.Ended, middle);
+        yield return null;
+        InputSystem.RemoveDevice(touchscreen);
+        InputSystem.settings.backgroundBehavior = background;
+        InputSystem.settings.editorInputBehaviorInPlayMode = editorInput;
+    }
+
+    private static void Finger(Touchscreen screen, int id, UnityEngine.InputSystem.TouchPhase phase, Vector2 position) =>
+        InputSystem.QueueStateEvent(screen, new TouchState { touchId = id, phase = phase, position = position });
 
     [UnityTest]
     public IEnumerator SplashLoadsMainMenu()
@@ -117,6 +159,7 @@ public sealed class BmwM8FlowTests
         first.GetComponent<Button>().onClick.Invoke();
         first.GetComponent<Button>().onClick.Invoke();
         Assert.That(firstNumber.enabled, Is.False);
+        Assert.That(GameObject.Find("PaintEffects").transform.childCount, Is.GreaterThan(0), "sparks fly");
         StringAssert.Contains("1/747", GameObject.Find("Progress").GetComponent<Text>().text);
 
         Click("ColorButton_5");

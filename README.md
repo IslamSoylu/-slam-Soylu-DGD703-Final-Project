@@ -23,6 +23,7 @@ Pixel Garage is a color-by-number game about cars. The player chooses a country,
 | Left click / Tap | Press buttons, select a color, paint a cell |
 | Drag | Paint several cells (or move the board in pan mode) |
 | `+` / `-` / `Fit` buttons | Zoom in, zoom out, fit the board |
+| Two fingers / Mouse wheel | Zoom the board |
 | ESC | Go back, open or close Pause on the Game HUD |
 
 ## 4. UI Vision
@@ -82,6 +83,7 @@ Status: Planned / Wireframed / In Unity / Done
 | 3 | Splash bar | Fill, then punch | Scene start | DOFillAmount, DOPunchScale | Done |
 | 4 | Progress text | Pop | Cell painted | DOPunchScale | Done |
 | 5 | Win panel | Scale in + fade | Painting completed | DOScale, DOFade | Done |
+| 6 | Painted cell | Pop, sparks and a soft blip | Tap or drag painting | DOScale, DOAnchorPos, DOFade | Done |
 
 ## 9. Playtest
 

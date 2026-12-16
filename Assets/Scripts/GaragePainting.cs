@@ -3,6 +3,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.InputSystem.Controls;
 using DG.Tweening;
 using static UiFactory;
 
@@ -33,6 +34,9 @@ public sealed class GaragePainting : MonoBehaviour
     private RectTransform modal;
     private SettingsPanel settings;
     private Action escape;
+    private PaintEffects effects;
+    private float pinchDistance;
+    private Vector2 pinchMiddle;
     private Action close;
     private static readonly string[] CountryNames = { "German Cars", "Japanese Cars", "Italian Cars" };
     private static readonly Color32[][] FlagColors =
@@ -98,6 +102,12 @@ public sealed class GaragePainting : MonoBehaviour
         var paintScroll = scrollArea.gameObject.AddComponent<PaintingScrollRect>();
         paintScroll.CanStartStroke = CanStartStroke;
         paintScroll.PaintStroke = PaintStroke;
+        paintScroll.Wheel = (delta, position, eventCamera) =>
+        {
+            if (delta != 0)
+                ZoomAt(zoom * (delta > 0 ? 1.15f : 1 / 1.15f), ViewportPoint(position, eventCamera));
+        };
+        pinchDistance = 0;
         scroll = paintScroll;
         scroll.movementType = ScrollRect.MovementType.Clamped;
         scroll.inertia = false;
@@ -109,6 +119,7 @@ public sealed class GaragePainting : MonoBehaviour
         board = Region("PixelGrid", viewport, new(.5f, .5f), new(.5f, .5f));
         scroll.viewport = viewport;
         scroll.content = board;
+        effects = Region("PaintEffects", viewport, Vector2.zero, Vector2.one).gameObject.AddComponent<PaintEffects>();
         cellImages = new Image[width * height];
         cellLabels = new Text[width * height];
 
@@ -209,7 +220,7 @@ public sealed class GaragePainting : MonoBehaviour
 
     private void PaintCell(int cell, int number, Image image, Text label)
     {
-        if (painted[cell] == '1')
+        if (painted[cell] == '1' || ((PaintingScrollRect)scroll).Pinching)
             return;
         if (number != selected)
         {
@@ -221,6 +232,7 @@ public sealed class GaragePainting : MonoBehaviour
         progress++;
         dirty = true;
         DisplayCell(cell, number, image, label);
+        effects.Play(image.rectTransform, vehicle.Palette[number - 1]);
         UpdateStatus();
         PopStatus();
         if (progress == total)
@@ -316,12 +328,74 @@ public sealed class GaragePainting : MonoBehaviour
             : $"Color {selected}  ·  {progress}/{total}  ·  Tap or drag to paint";
     }
 
-    private void SetZoom(float value)
+    private void SetZoom(float value) => ZoomAt(value, Vector2.zero);
+
+    // Zooms while the board stays still under the given viewport point.
+    private void ZoomAt(float value, Vector2 point)
     {
+        float previous = zoom;
         zoom = Mathf.Clamp(value, 1, 4);
+        Vector2 position = point - (point - board.anchoredPosition) * (zoom / previous);
         ResizeBoard();
-        board.anchoredPosition = Vector2.zero;
+        MoveBoard(position);
         scroll.StopMovement();
+    }
+
+    private void MoveBoard(Vector2 position)
+    {
+        Vector2 limit = Vector2.Max(Vector2.zero, (board.sizeDelta - viewportSize) / 2);
+        board.anchoredPosition = new Vector2(Mathf.Clamp(position.x, -limit.x, limit.x),
+            Mathf.Clamp(position.y, -limit.y, limit.y));
+    }
+
+    private Vector2 ViewportPoint(Vector2 screenPosition, Camera eventCamera)
+    {
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(viewport, screenPosition, eventCamera, out var local);
+        return local - viewport.rect.center;
+    }
+
+    // Two fingers zoom the board and move it together.
+    private void HandlePinch()
+    {
+        if (viewport == null || modal != null || !viewport.gameObject.activeInHierarchy || Touchscreen.current == null)
+            return;
+
+        TouchControl first = null, second = null;
+        foreach (var touch in Touchscreen.current.touches)
+        {
+            if (!touch.press.isPressed)
+                continue;
+            if (first == null)
+                first = touch;
+            else
+            {
+                second = touch;
+                break;
+            }
+        }
+
+        var paintScroll = (PaintingScrollRect)scroll;
+        if (second == null)
+        {
+            pinchDistance = 0;
+            // The finger left on the screen must be lifted before it can paint again.
+            if (first == null && paintScroll.Pinching)
+                paintScroll.Pinching = false;
+            return;
+        }
+
+        Vector2 a = first.position.ReadValue();
+        Vector2 b = second.position.ReadValue();
+        float distance = Vector2.Distance(a, b);
+        Vector2 middle = ViewportPoint((a + b) / 2, null);
+        paintScroll.Pinching = true;
+        if (pinchDistance > 0 && distance > 0)
+        {
+            MoveBoard(board.anchoredPosition + middle - pinchMiddle);
+            ZoomAt(zoom * distance / pinchDistance, middle);
+        }
+        pinchDistance = distance;
+        pinchMiddle = middle;
     }
 
     private void ResizeBoard()
@@ -335,6 +409,7 @@ public sealed class GaragePainting : MonoBehaviour
 
     private void LateUpdate()
     {
+        HandlePinch();
         if (viewport != null && viewport.rect.size != viewportSize)
         {
             ResizeBoard();
