@@ -438,7 +438,8 @@ public sealed class GaragePainting : MonoBehaviour
         viewport = null;
         screen = Region(name, overlay, Vector2.zero, Vector2.one);
         MakeButton("BackButton", screen, new(.05f, .90f), new(.29f, .97f), backText, back, ModalPanel.Gold, ModalPanel.Ink).Select();
-        Label(Region("Title", screen, new(.31f, .89f), new(.95f, .98f)), title, 64, ModalPanel.Cream, TextAlignmentOptions.Left);
+        Label(Region("Title", screen, new(.31f, .89f), new(.79f, .98f)), title, 64, ModalPanel.Cream, TextAlignmentOptions.Left)
+            .textWrappingMode = TextWrappingModes.NoWrap;
     }
 
     private void Close()
