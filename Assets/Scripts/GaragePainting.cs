@@ -54,7 +54,8 @@ public sealed class GaragePainting : MonoBehaviour
         settings.Closed = ShowPause;
         overlay = Region("GarageOverlay", canvas, Vector2.zero, Vector2.one);
         overlay.SetAsLastSibling();
-        overlay.gameObject.AddComponent<Image>().color = Color.white;
+        // The garage from the main menu stays visible, dimmed so the screens stay readable.
+        overlay.gameObject.AddComponent<Image>().color = new Color32(20, 13, 34, 150);
         ShowCollection();
     }
 
@@ -89,7 +90,7 @@ public sealed class GaragePainting : MonoBehaviour
         var pause = MakeButton("PauseButton", screen, new(.80f, .90f), new(.95f, .97f), "II", ShowPause, ModalPanel.Gold, ModalPanel.Ink);
         pause.gameObject.AddComponent<ButtonPunch>();
         escape = ShowPause;
-        status = Label(Region("Progress", screen, new(.07f, .79f), new(.93f, .85f)), "", 35, Ink);
+        status = Label(Region("Progress", screen, new(.07f, .79f), new(.93f, .85f)), "", 35, ModalPanel.Cream);
         zoom = 1;
         viewportSize = Vector2.zero;
 
@@ -354,8 +355,8 @@ public sealed class GaragePainting : MonoBehaviour
         escape = back;
         viewport = null;
         screen = Region(name, overlay, Vector2.zero, Vector2.one);
-        MakeButton("BackButton", screen, new(.05f, .90f), new(.29f, .97f), backText, back, Surface, Ink).Select();
-        Label(Region("Title", screen, new(.31f, .89f), new(.95f, .98f)), title, 64, Ink, TextAnchor.MiddleLeft);
+        MakeButton("BackButton", screen, new(.05f, .90f), new(.29f, .97f), backText, back, ModalPanel.Gold, ModalPanel.Ink).Select();
+        Label(Region("Title", screen, new(.31f, .89f), new(.95f, .98f)), title, 64, ModalPanel.Cream, TextAnchor.MiddleLeft);
     }
 
     private void Close()
@@ -389,7 +390,7 @@ public sealed class GaragePainting : MonoBehaviour
     private void ShowCollection()
     {
         NewScreen("VehicleSelection", "Vehicle Collection", "Main menu", Close);
-        CollectionText("CategoryHeading", screen, new(.055f, .77f), new(.945f, .85f), "Choose a country", 43, Ink, true);
+        CollectionText("CategoryHeading", screen, new(.055f, .77f), new(.945f, .85f), "Choose a country", 43, ModalPanel.Cream, true);
         Button first = null;
         for (int i = 0; i < CountryNames.Length; i++)
         {
@@ -421,7 +422,7 @@ public sealed class GaragePainting : MonoBehaviour
         Save();
         NewScreen("CountryVehicles", CountryNames[country], "Collections", ShowCollection);
         CollectionText("CountryProgress", screen, new(.055f, .77f), new(.945f, .85f),
-            $"{(country == 0 ? CompletedCount : 0)}/{VehicleCatalog.German.Length} completed", 37, Muted);
+            $"{(country == 0 ? CompletedCount : 0)}/{VehicleCatalog.German.Length} completed", 37, ModalPanel.Cream);
 
         if (country != 0)
         {

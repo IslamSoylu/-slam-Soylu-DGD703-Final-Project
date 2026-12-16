@@ -61,7 +61,7 @@ public sealed class BmwM8FlowTests
         yield return new WaitForSecondsRealtime(.08f);
         Assert.That(play.localScale.x, Is.GreaterThan(1.04f), "button punches");
         yield return new WaitForSecondsRealtime(.4f);
-        Assert.That(GameObject.Find("GarageOverlay").GetComponent<Image>().color, Is.EqualTo(Color.white));
+        Assert.That(GameObject.Find("GarageOverlay").GetComponent<Image>().color.a, Is.LessThan(1f), "garage background shows through");
         Assert.That(GameObject.Find("CollectionArtwork"), Is.Null);
         foreach (string category in new[] { "JapaneseCars", "ItalianCars" })
         {
