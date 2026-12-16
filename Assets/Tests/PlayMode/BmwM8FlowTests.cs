@@ -141,7 +141,7 @@ public sealed class BmwM8FlowTests
         music.isOn = wasOn;
         Assert.That(GameObject.Find("QualityDropdown").GetComponent<TMP_Dropdown>().options.Count, Is.EqualTo(QualitySettings.names.Length));
         Click("SettingsBackButton");
-        yield return new WaitForSecondsRealtime(.4f);
+        yield return new WaitForSecondsRealtime(.8f);
         Assert.That(GameObject.Find("SettingsPanel"), Is.Null);
         Click("ResumeButton");
         yield return null;

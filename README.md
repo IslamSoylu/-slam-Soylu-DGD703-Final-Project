@@ -4,7 +4,8 @@
 
 Name: Muhammet İslam Soylu · Student No: 240404024 · GitHub: IslamSoylu  
 Unity version: 6000.4.7f1  
-Figma board: [Pixel Garage on Figma](https://www.figma.com/design/hwwlI411xdggpx24fRXNie/Pixel-Garage?node-id=1-2&t=sPrE6dpE7TaGXUZa-1)
+Figma board: [Pixel Garage on Figma](https://www.figma.com/design/hwwlI411xdggpx24fRXNie/Pixel-Garage?node-id=1-2&t=sPrE6dpE7TaGXUZa-1)  
+Gameplay video: `Video/Muhammet-Islam-Soylu-Gameplay.mp4`
 
 ## 1. Concept
 
@@ -54,8 +55,10 @@ Assets/
   Plugins/   DOTween
   Settings/  URP settings
   Tests/     PlayMode tests
+  Resources/ DOTween settings
   TextMesh Pro/  TMP essential resources
 References/  concept images
+Video/       gameplay video
 ```
 
 - Scenes in Build order: 0 Splash · 1 MainMenu · 2 Game
@@ -84,6 +87,8 @@ Status: Planned / Wireframed / In Unity / Done
 | 4 | Progress text | Pop | Cell painted | DOPunchScale | Done |
 | 5 | Win panel | Scale in + fade | Painting completed | DOScale, DOFade | Done |
 | 6 | Painted cell | Pop, sparks and a soft blip | Tap or drag painting | DOScale, DOAnchorPos, DOFade | Done |
+| 7 | Splash logo | Drop in + fade | Scene start | DOAnchorPosY, DOFade | Done |
+| 8 | Settings panel | Pop in, shrink out | Open / Back | DOScale, DOFade | Done |
 
 ## 9. Playtest
 

@@ -21,6 +21,7 @@ public sealed class SettingsPanel : MonoBehaviour
 
     internal Action Closed;
     private bool closing;
+    private bool hiding;
 
     internal static void ApplySavedVolume() =>
         AudioListener.volume = (float)Mathf.Clamp(PlayerPrefs.GetInt(VolumeKey, Steps), 0, Steps) / Steps;
@@ -49,12 +50,45 @@ public sealed class SettingsPanel : MonoBehaviour
         ShowVolume();
         ShowOptions();
         backButton.Select();
+        Animate(true);
     }
 
     internal void Close()
     {
-        gameObject.SetActive(false);
-        Closed?.Invoke();
+        if (hiding || !gameObject.activeSelf)
+            return;
+
+        hiding = true;
+        Animate(false).OnComplete(() =>
+        {
+            hiding = false;
+            gameObject.SetActive(false);
+            Closed?.Invoke();
+        });
+    }
+
+    // Pops in when opening and shrinks away when closing.
+    private Tween Animate(bool show)
+    {
+        if (!TryGetComponent(out CanvasGroup group))
+            group = gameObject.AddComponent<CanvasGroup>();
+
+        DOTween.Kill(this);
+        group.interactable = show;
+        if (show)
+        {
+            hiding = false;
+            group.alpha = 0;
+            transform.localScale = Vector3.one * .85f;
+        }
+
+        float time = show ? .25f : .15f;
+        return DOTween.Sequence()
+            .Append(group.DOFade(show ? 1 : 0, time))
+            .Join(transform.DOScale(show ? 1 : .85f, time).SetEase(show ? Ease.OutBack : Ease.InQuad))
+            .SetUpdate(true)
+            .SetId(this)
+            .SetLink(gameObject);
     }
 
     // Waits for the button punch before leaving.
