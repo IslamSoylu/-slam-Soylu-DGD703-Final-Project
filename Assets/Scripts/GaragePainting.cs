@@ -1,3 +1,4 @@
+using TMPro;
 using System;
 using System.Linq;
 using UnityEngine;
@@ -28,9 +29,11 @@ public sealed class GaragePainting : MonoBehaviour
     private RectTransform board;
     private ScrollRect scroll;
     private Vector2 viewportSize;
-    private Text status;
+    private TextMeshProUGUI status;
+    // The pixel font's 2/8 and 5/S look alike, so paint numbers use a plain one.
+    private static TMP_FontAsset NumberFont => Resources.Load<TMP_FontAsset>("Fonts & Materials/LiberationSans SDF");
     private Image[] cellImages;
-    private Text[] cellLabels;
+    private TextMeshProUGUI[] cellLabels;
     private RectTransform modal;
     private SettingsPanel settings;
     private Action escape;
@@ -121,7 +124,7 @@ public sealed class GaragePainting : MonoBehaviour
         scroll.content = board;
         effects = Region("PaintEffects", viewport, Vector2.zero, Vector2.one).gameObject.AddComponent<PaintEffects>();
         cellImages = new Image[width * height];
-        cellLabels = new Text[width * height];
+        cellLabels = new TextMeshProUGUI[width * height];
 
         for (int y = 0; y < height; y++)
         for (int x = 0; x < width; x++)
@@ -140,6 +143,7 @@ public sealed class GaragePainting : MonoBehaviour
             face.offsetMax = new Vector2(-.5f, -.5f);
             var image = face.gameObject.AddComponent<Image>();
             var label = Label(Region("Number", face, Vector2.zero, Vector2.one), number.ToString(), 90, Ink);
+            label.font = NumberFont;
             var button = face.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.transition = Selectable.Transition.None;
@@ -158,7 +162,7 @@ public sealed class GaragePainting : MonoBehaviour
         panMode = MakeButton("PanModeButton", screen, new(.60f, .155f), new(.94f, .225f), "Pan board", () =>
         {
             paintScroll.PanOnly = !paintScroll.PanOnly;
-            panMode.GetComponentInChildren<Text>().text = paintScroll.PanOnly ? "Resume painting" : "Pan board";
+            panMode.GetComponentInChildren<TMP_Text>().text = paintScroll.PanOnly ? "Resume painting" : "Pan board";
         }, Surface, Ink);
 
         Button selectedSwatch = null;
@@ -170,6 +174,7 @@ public sealed class GaragePainting : MonoBehaviour
             Color background = vehicle.Palette[i];
             var swatch = MakeButton($"ColorButton_{number}", frame, new(.075f, .075f), new(.925f, .925f),
                 number.ToString(), () => SelectColor(number), background, background.grayscale > .55f ? Ink : Color.white);
+            swatch.GetComponentInChildren<TMP_Text>().font = NumberFont;
             if (number == selected)
                 selectedSwatch = swatch;
         }
@@ -218,7 +223,7 @@ public sealed class GaragePainting : MonoBehaviour
         }
     }
 
-    private void PaintCell(int cell, int number, Image image, Text label)
+    private void PaintCell(int cell, int number, Image image, TextMeshProUGUI label)
     {
         if (painted[cell] == '1' || ((PaintingScrollRect)scroll).Pinching)
             return;
@@ -306,7 +311,7 @@ public sealed class GaragePainting : MonoBehaviour
         group.interactable = !locked;
     }
 
-    private void DisplayCell(int cell, int number, Image image, Text label)
+    private void DisplayCell(int cell, int number, Image image, TextMeshProUGUI label)
     {
         bool filled = painted[cell] == '1';
         image.color = filled ? vehicle.Palette[number - 1] : Color.white;
@@ -433,7 +438,7 @@ public sealed class GaragePainting : MonoBehaviour
         viewport = null;
         screen = Region(name, overlay, Vector2.zero, Vector2.one);
         MakeButton("BackButton", screen, new(.05f, .90f), new(.29f, .97f), backText, back, ModalPanel.Gold, ModalPanel.Ink).Select();
-        Label(Region("Title", screen, new(.31f, .89f), new(.95f, .98f)), title, 64, ModalPanel.Cream, TextAnchor.MiddleLeft);
+        Label(Region("Title", screen, new(.31f, .89f), new(.95f, .98f)), title, 64, ModalPanel.Cream, TextAlignmentOptions.Left);
     }
 
     private void Close()
@@ -508,7 +513,7 @@ public sealed class GaragePainting : MonoBehaviour
             Frame(empty.GetComponent<Image>());
             DrawFlag(Region("FlagArea", empty, new(.40f, .58f), new(.60f, .84f)), country);
             Label(Region("EmptyTitle", empty, new(.10f, .30f), new(.90f, .55f)),
-                "No vehicles available yet", 51, Ink).fontStyle = FontStyle.Bold;
+                "No vehicles available yet", 51, Ink).fontStyle = FontStyles.Bold;
             return;
         }
 
@@ -573,9 +578,9 @@ public sealed class GaragePainting : MonoBehaviour
 
     private void CollectionText(string name, Transform parent, Vector2 low, Vector2 high, string value, int size, Color color, bool bold = false)
     {
-        var text = Label(Region(name, parent, low, high), value, size, color, TextAnchor.MiddleLeft);
+        var text = Label(Region(name, parent, low, high), value, size, color, TextAlignmentOptions.Left);
         if (bold)
-            text.fontStyle = FontStyle.Bold;
+            text.fontStyle = FontStyles.Bold;
     }
 
     private static void DisplayArt(RectTransform parent, string name, Texture2D texture)

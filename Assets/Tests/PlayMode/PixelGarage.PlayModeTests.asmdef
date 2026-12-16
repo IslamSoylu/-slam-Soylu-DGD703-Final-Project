@@ -1,5 +1,5 @@
 {
     "name": "PixelGarage.PlayModeTests",
-    "references": ["UnityEngine.UI", "Unity.InputSystem"],
+    "references": ["UnityEngine.UI", "Unity.InputSystem", "Unity.TextMeshPro"],
     "optionalUnityReferences": ["TestAssemblies"]
 }

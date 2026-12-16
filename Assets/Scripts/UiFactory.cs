@@ -1,11 +1,11 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 // Small helpers for the screens that are built from code.
 internal static class UiFactory
 {
-    private static Font font;
     private static Sprite frame;
 
     // Gives an image the 9-sliced pixel outline; the image colour tints its face.
@@ -36,20 +36,17 @@ internal static class UiFactory
         return panel;
     }
 
-    internal static Text Label(RectTransform rect, string value, int size, Color color, TextAnchor alignment = TextAnchor.MiddleCenter)
+    internal static TextMeshProUGUI Label(RectTransform rect, string value, int size, Color color, TextAlignmentOptions alignment = TextAlignmentOptions.Center)
     {
-        if (font == null)
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
-        var label = rect.gameObject.AddComponent<Text>();
-        label.font = font;
+        // The font is the default in TMP Settings (Pixelify Sans).
+        var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
         label.text = value;
         label.fontSize = size;
         label.color = color;
         label.alignment = alignment;
-        label.resizeTextForBestFit = true;
-        label.resizeTextMinSize = 1;
-        label.resizeTextMaxSize = size;
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 1;
+        label.fontSizeMax = size;
         label.raycastTarget = false;
         return label;
     }

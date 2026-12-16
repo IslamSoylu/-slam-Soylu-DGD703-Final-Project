@@ -1,3 +1,4 @@
+using TMPro;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -27,7 +28,7 @@ internal static class ModalPanel
         frame.localScale = Vector3.one * .6f;
         frame.DOScale(1, .35f).SetEase(Ease.OutBack).SetUpdate(true).SetLink(root.gameObject);
 
-        Label(Region("ModalTitle", box, new(.08f, .82f), new(.92f, .96f)), title, 72, Cream).fontStyle = FontStyle.Bold;
+        Label(Region("ModalTitle", box, new(.08f, .82f), new(.92f, .96f)), title, 72, Cream).fontStyle = FontStyles.Bold;
         return box;
     }
 }

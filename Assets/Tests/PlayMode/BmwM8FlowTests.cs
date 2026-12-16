@@ -1,3 +1,4 @@
+using TMPro;
 using System.Collections;
 using NUnit.Framework;
 using UnityEngine;
@@ -137,7 +138,7 @@ public sealed class BmwM8FlowTests
         music.isOn = !wasOn;
         Assert.That(speaker.mute, Is.EqualTo(wasOn), "music toggle mutes and unmutes");
         music.isOn = wasOn;
-        Assert.That(GameObject.Find("QualityDropdown").GetComponent<Dropdown>().options.Count, Is.EqualTo(QualitySettings.names.Length));
+        Assert.That(GameObject.Find("QualityDropdown").GetComponent<TMP_Dropdown>().options.Count, Is.EqualTo(QualitySettings.names.Length));
         Click("SettingsBackButton");
         yield return new WaitForSecondsRealtime(.4f);
         Assert.That(GameObject.Find("SettingsPanel"), Is.Null);
@@ -151,7 +152,7 @@ public sealed class BmwM8FlowTests
         Assert.That(grid.rect.width, Is.EqualTo(fittedWidth).Within(.01f));
 
         Transform first = grid.Find("Cell_26_0/Paint");
-        Text firstNumber = first.GetComponentInChildren<Text>();
+        TMP_Text firstNumber = first.GetComponentInChildren<TMP_Text>();
         Click("ColorButton_2");
         first.GetComponent<Button>().onClick.Invoke();
         Assert.That(firstNumber.enabled, Is.True);
@@ -160,7 +161,7 @@ public sealed class BmwM8FlowTests
         first.GetComponent<Button>().onClick.Invoke();
         Assert.That(firstNumber.enabled, Is.False);
         Assert.That(GameObject.Find("PaintEffects").transform.childCount, Is.GreaterThan(0), "sparks fly");
-        StringAssert.Contains("1/747", GameObject.Find("Progress").GetComponent<Text>().text);
+        StringAssert.Contains("1/747", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
 
         Click("ColorButton_5");
         var scroll = GameObject.Find("BoardScrollArea");
@@ -177,9 +178,9 @@ public sealed class BmwM8FlowTests
         ExecuteEvents.Execute(scroll, pointer, ExecuteEvents.dragHandler);
         ExecuteEvents.Execute(scroll, pointer, ExecuteEvents.endDragHandler);
         for (int x = 27; x <= 32; x++)
-            Assert.That(grid.Find($"Cell_{x}_0").GetComponentInChildren<Text>().enabled, Is.False);
-        Assert.That(grid.Find("Cell_33_0").GetComponentInChildren<Text>().enabled, Is.True);
-        StringAssert.Contains("7/747", GameObject.Find("Progress").GetComponent<Text>().text);
+            Assert.That(grid.Find($"Cell_{x}_0").GetComponentInChildren<TMP_Text>().enabled, Is.False);
+        Assert.That(grid.Find("Cell_33_0").GetComponentInChildren<TMP_Text>().enabled, Is.True);
+        StringAssert.Contains("7/747", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
 
         Click("BackButton");
         Click("BackButton");
@@ -192,8 +193,8 @@ public sealed class BmwM8FlowTests
         Click("BmwM8Button");
         yield return null;
         grid = GameObject.Find("PixelGrid").GetComponent<RectTransform>();
-        Assert.That(grid.Find("Cell_26_0/Paint").GetComponentInChildren<Text>().enabled, Is.False);
-        StringAssert.Contains("7/747", GameObject.Find("Progress").GetComponent<Text>().text);
+        Assert.That(grid.Find("Cell_26_0/Paint").GetComponentInChildren<TMP_Text>().enabled, Is.False);
+        StringAssert.Contains("7/747", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
 
         for (int number = 1; number <= 8; number++)
         {
@@ -201,16 +202,16 @@ public sealed class BmwM8FlowTests
             foreach (Transform cell in grid)
             {
                 var button = cell.GetComponentInChildren<Button>();
-                if (button.GetComponentInChildren<Text>().text == number.ToString())
+                if (button.GetComponentInChildren<TMP_Text>().text == number.ToString())
                     button.onClick.Invoke();
             }
         }
 
-        StringAssert.Contains("747/747", GameObject.Find("Progress").GetComponent<Text>().text);
+        StringAssert.Contains("747/747", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
         Assert.That(GameObject.Find("WinPanel"), Is.Not.Null);
         Click("BackButton");
         yield return null;
-        StringAssert.Contains("1/10 completed", GameObject.Find("CountryProgress").GetComponent<Text>().text);
+        StringAssert.Contains("1/10 completed", GameObject.Find("CountryProgress").GetComponent<TMP_Text>().text);
 
         // Every other German car opens, and each of its eight colors can finish it.
         for (int i = 1; i < Vehicles.Length; i++)
@@ -225,14 +226,14 @@ public sealed class BmwM8FlowTests
                 foreach (Transform cell in grid)
                 {
                     var button = cell.GetComponentInChildren<Button>();
-                    if (button.GetComponentInChildren<Text>(true).text != number.ToString())
+                    if (button.GetComponentInChildren<TMP_Text>(true).text != number.ToString())
                         continue;
                     button.onClick.Invoke();
                     matching++;
                 }
                 Assert.That(matching, Is.GreaterThan(0), $"{Vehicles[i]} color {number}");
             }
-            StringAssert.Contains($"{grid.childCount}/{grid.childCount}", GameObject.Find("Progress").GetComponent<Text>().text);
+            StringAssert.Contains($"{grid.childCount}/{grid.childCount}", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
             Assert.That(GameObject.Find("WinPanel"), Is.Not.Null);
             int completed = i + 1;
             if (i == Vehicles.Length - 1)
@@ -241,12 +242,12 @@ public sealed class BmwM8FlowTests
                 Click("PaintAgainButton");
                 yield return null;
                 Assert.That(GameObject.Find("WinPanel"), Is.Null);
-                StringAssert.Contains("0/", GameObject.Find("Progress").GetComponent<Text>().text);
+                StringAssert.Contains("0/", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
                 completed--;
             }
             Click("BackButton");
             yield return null;
-            StringAssert.Contains($"{completed}/10 completed", GameObject.Find("CountryProgress").GetComponent<Text>().text);
+            StringAssert.Contains($"{completed}/10 completed", GameObject.Find("CountryProgress").GetComponent<TMP_Text>().text);
         }    }
 
     private static Vector2 ScreenCenter(Transform cell) =>

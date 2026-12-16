@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,8 +16,8 @@ public sealed class SettingsPanel : MonoBehaviour
     [SerializeField] private Button volumeUpButton;
     [SerializeField] private Button backButton;
     [SerializeField] private Toggle musicToggle;
-    [SerializeField] private Text musicLabel;
-    [SerializeField] private Dropdown qualityDropdown;
+    [SerializeField] private TMP_Text musicLabel;
+    [SerializeField] private TMP_Dropdown qualityDropdown;
 
     internal Action Closed;
     private bool closing;
