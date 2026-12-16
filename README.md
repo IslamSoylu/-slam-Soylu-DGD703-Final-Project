@@ -4,7 +4,7 @@
 
 Name: Muhammet İslam Soylu · Student No: 240404024 · GitHub: IslamSoylu  
 Unity version: 6000.4.7f1  
-Figma board: [link]
+Figma board: [Pixel Garage on Figma](https://www.figma.com/design/hwwlI411xdggpx24fRXNie/Pixel-Garage?node-id=1-2&t=sPrE6dpE7TaGXUZa-1)
 
 ## 1. Concept
 
