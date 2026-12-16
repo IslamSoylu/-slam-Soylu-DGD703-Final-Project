@@ -133,7 +133,7 @@ GameObject:
   - component: {fileID: 10004}
   - component: {fileID: 10033}
   m_Layer: 5
-  m_Name: Menu Canvas
+  m_Name: MenuCanvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -238,7 +238,7 @@ GameObject:
   - component: {fileID: 10008}
   - component: {fileID: 10009}
   m_Layer: 5
-  m_Name: Garage Background
+  m_Name: GarageBackground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -323,7 +323,7 @@ GameObject:
   - component: {fileID: 10011}
   - component: {fileID: 10012}
   m_Layer: 5
-  m_Name: Menu Layout
+  m_Name: MenuLayout
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -373,7 +373,7 @@ GameObject:
   m_Component:
   - component: {fileID: 10014}
   m_Layer: 5
-  m_Name: Main Controls
+  m_Name: MainControls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -414,7 +414,7 @@ GameObject:
   - component: {fileID: 10017}
   - component: {fileID: 10018}
   m_Layer: 5
-  m_Name: Pixel Garage - Title
+  m_Name: TitleImage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -486,7 +486,7 @@ GameObject:
   - component: {fileID: 10021}
   - component: {fileID: 10022}
   m_Layer: 5
-  m_Name: Settings Panel
+  m_Name: SettingsPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -558,7 +558,7 @@ GameObject:
   - component: {fileID: 10024}
   - component: {fileID: 10025}
   m_Layer: 5
-  m_Name: Panel Layout
+  m_Name: PanelLayout
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -625,7 +625,7 @@ GameObject:
   - component: {fileID: 10028}
   - component: {fileID: 10029}
   m_Layer: 5
-  m_Name: Settings Heading
+  m_Name: SettingsHeading
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -778,7 +778,7 @@ GameObject:
   - component: {fileID: 10037}
   - component: {fileID: 10038}
   m_Layer: 5
-  m_Name: Play
+  m_Name: PlayButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -907,7 +907,7 @@ GameObject:
   - component: {fileID: 10042}
   - component: {fileID: 10043}
   m_Layer: 5
-  m_Name: Settings
+  m_Name: SettingsButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1036,7 +1036,7 @@ GameObject:
   - component: {fileID: 10047}
   - component: {fileID: 10048}
   m_Layer: 5
-  m_Name: Quit
+  m_Name: QuitButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1165,7 +1165,7 @@ GameObject:
   - component: {fileID: 10052}
   - component: {fileID: 10053}
   m_Layer: 5
-  m_Name: Back
+  m_Name: BackButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1293,7 +1293,7 @@ GameObject:
   - component: {fileID: 20002}
   - component: {fileID: 20003}
   m_Layer: 5
-  m_Name: Volume
+  m_Name: VolumeIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1366,7 +1366,7 @@ GameObject:
   - component: {fileID: 20013}
   - component: {fileID: 20014}
   m_Layer: 5
-  m_Name: Volume Down
+  m_Name: VolumeDownButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1495,7 +1495,7 @@ GameObject:
   - component: {fileID: 20023}
   - component: {fileID: 20024}
   m_Layer: 5
-  m_Name: Volume Up
+  m_Name: VolumeUpButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1623,7 +1623,7 @@ GameObject:
   - component: {fileID: 20032}
   - component: {fileID: 20033}
   m_Layer: 5
-  m_Name: Volume Meter
+  m_Name: VolumeMeter
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1669,7 +1669,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.14, g: 0.10, b: 0.18, a: 1}
+  m_Color: {r: 0.14, g: 0.1, b: 0.18, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1695,7 +1695,7 @@ GameObject:
   - component: {fileID: 20042}
   - component: {fileID: 20043}
   m_Layer: 5
-  m_Name: Volume Step 1
+  m_Name: VolumeStep1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1767,7 +1767,7 @@ GameObject:
   - component: {fileID: 20052}
   - component: {fileID: 20053}
   m_Layer: 5
-  m_Name: Volume Step 2
+  m_Name: VolumeStep2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1839,7 +1839,7 @@ GameObject:
   - component: {fileID: 20062}
   - component: {fileID: 20063}
   m_Layer: 5
-  m_Name: Volume Step 3
+  m_Name: VolumeStep3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1860,7 +1860,7 @@ RectTransform:
   m_Father: {fileID: 10024}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.359, y: 0.424}
-  m_AnchorMax: {x: 0.39599999999999996, y: 0.465}
+  m_AnchorMax: {x: 0.396, y: 0.465}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1911,7 +1911,7 @@ GameObject:
   - component: {fileID: 20072}
   - component: {fileID: 20073}
   m_Layer: 5
-  m_Name: Volume Step 4
+  m_Name: VolumeStep4
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1931,7 +1931,7 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 10024}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.40700000000000003, y: 0.424}
+  m_AnchorMin: {x: 0.407, y: 0.424}
   m_AnchorMax: {x: 0.444, y: 0.465}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
@@ -1983,7 +1983,7 @@ GameObject:
   - component: {fileID: 20082}
   - component: {fileID: 20083}
   m_Layer: 5
-  m_Name: Volume Step 5
+  m_Name: VolumeStep5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2055,7 +2055,7 @@ GameObject:
   - component: {fileID: 20092}
   - component: {fileID: 20093}
   m_Layer: 5
-  m_Name: Volume Step 6
+  m_Name: VolumeStep6
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2127,7 +2127,7 @@ GameObject:
   - component: {fileID: 20102}
   - component: {fileID: 20103}
   m_Layer: 5
-  m_Name: Volume Step 7
+  m_Name: VolumeStep7
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2148,7 +2148,7 @@ RectTransform:
   m_Father: {fileID: 10024}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.551, y: 0.424}
-  m_AnchorMax: {x: 0.5880000000000001, y: 0.465}
+  m_AnchorMax: {x: 0.588, y: 0.465}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -2199,7 +2199,7 @@ GameObject:
   - component: {fileID: 20112}
   - component: {fileID: 20113}
   m_Layer: 5
-  m_Name: Volume Step 8
+  m_Name: VolumeStep8
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2271,7 +2271,7 @@ GameObject:
   - component: {fileID: 20122}
   - component: {fileID: 20123}
   m_Layer: 5
-  m_Name: Volume Step 9
+  m_Name: VolumeStep9
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2343,7 +2343,7 @@ GameObject:
   - component: {fileID: 20132}
   - component: {fileID: 20133}
   m_Layer: 5
-  m_Name: Volume Step 10
+  m_Name: VolumeStep10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2363,8 +2363,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 10024}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.6950000000000001, y: 0.424}
-  m_AnchorMax: {x: 0.7320000000000001, y: 0.465}
+  m_AnchorMin: {x: 0.695, y: 0.424}
+  m_AnchorMax: {x: 0.732, y: 0.465}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -2416,7 +2416,7 @@ GameObject:
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
   m_Layer: 0
-  m_Name: Main Camera
+  m_Name: MainCamera
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

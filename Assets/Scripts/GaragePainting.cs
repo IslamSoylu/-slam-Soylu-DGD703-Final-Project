@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-public sealed partial class GaragePainting : MonoBehaviour
+public sealed class GaragePainting : MonoBehaviour
 {
     private const string SaveKey = "PixelGarage.BmwM8.Paint.v1";
     private static readonly Color Ink = new Color32(17, 27, 43, 255);
@@ -30,6 +30,19 @@ public sealed partial class GaragePainting : MonoBehaviour
     private Texture2D preview;
     private Font font;
     private Action close;
+    private static readonly string[] CountryNames = { "German Cars", "Japanese Cars", "Italian Cars" };
+    private static readonly Color32[][] FlagColors =
+    {
+        new Color32[] { new(30, 33, 42, 255), new(205, 46, 51, 255), new(246, 190, 52, 255) },
+        new Color32[] { new(255, 255, 255, 255), new(194, 33, 65, 255) },
+        new Color32[] { new(34, 145, 97, 255), new(255, 255, 255, 255), new(203, 55, 66, 255) }
+    };
+    private static readonly Color Muted = new Color32(80, 96, 119, 255);
+    private static readonly Color Border = new Color32(214, 225, 239, 255);
+    private static readonly Color Stage = new Color32(230, 239, 248, 255);
+    private Action navigateBack;
+
+    private int CompletedCount => progress == total ? 1 : 0;
 
     internal void Open(Transform canvas, Action onClose)
     {
@@ -37,7 +50,7 @@ public sealed partial class GaragePainting : MonoBehaviour
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         preview = BmwM8Pattern.CreatePreview();
         LoadProgress();
-        overlay = Region("Garage", canvas, Vector2.zero, Vector2.one);
+        overlay = Region("GarageOverlay", canvas, Vector2.zero, Vector2.one);
         overlay.SetAsLastSibling();
         overlay.gameObject.AddComponent<Image>().color = Color.white;
         ShowCollection();
@@ -67,17 +80,17 @@ public sealed partial class GaragePainting : MonoBehaviour
         zoom = 1;
         viewportSize = Vector2.zero;
 
-        var scrollArea = Region("Board scroll area", screen, new(.05f, .24f), new(.95f, .78f));
+        var scrollArea = Region("BoardScrollArea", screen, new(.05f, .24f), new(.95f, .78f));
         var paintScroll = scrollArea.gameObject.AddComponent<PaintingScrollRect>();
         paintScroll.CanStartStroke = CanStartStroke;
         paintScroll.PaintStroke = PaintStroke;
         scroll = paintScroll;
         scroll.movementType = ScrollRect.MovementType.Clamped;
         scroll.inertia = false;
-        viewport = Region("Board viewport", scrollArea, Vector2.zero, Vector2.one);
+        viewport = Region("BoardViewport", scrollArea, Vector2.zero, Vector2.one);
         viewport.gameObject.AddComponent<Image>().color = Surface;
         viewport.gameObject.AddComponent<RectMask2D>();
-        board = Region("Pixel grid", viewport, new(.5f, .5f), new(.5f, .5f));
+        board = Region("PixelGrid", viewport, new(.5f, .5f), new(.5f, .5f));
         scroll.viewport = viewport;
         scroll.content = board;
         cellImages = new Image[width * height];
@@ -93,7 +106,7 @@ public sealed partial class GaragePainting : MonoBehaviour
             int cell = y * width + x;
             var low = new Vector2((float)x / width, 1f - (float)(y + 1) / height);
             var high = new Vector2((float)(x + 1) / width, 1f - (float)y / height);
-            var frame = Region($"Cell {x},{y}", board, low, high);
+            var frame = Region($"Cell_{x}_{y}", board, low, high);
             frame.gameObject.AddComponent<Image>().color = new Color32(169, 183, 200, 255);
             var face = Region("Paint", frame, Vector2.zero, Vector2.one);
             face.offsetMin = new Vector2(.5f, .5f);
@@ -110,12 +123,12 @@ public sealed partial class GaragePainting : MonoBehaviour
             DisplayCell(cell, number, image, label);
         }
 
-        MakeButton("Zoom out", screen, new(.06f, .155f), new(.22f, .225f), "−", () => SetZoom(zoom / 1.5f), Surface, Ink);
-        MakeButton("Fit board", screen, new(.24f, .155f), new(.40f, .225f), "Fit", () => SetZoom(1), Surface, Ink);
-        MakeButton("Zoom in", screen, new(.42f, .155f), new(.58f, .225f), "+", () => SetZoom(zoom * 1.5f), Surface, Ink);
+        MakeButton("ZoomOutButton", screen, new(.06f, .155f), new(.22f, .225f), "−", () => SetZoom(zoom / 1.5f), Surface, Ink);
+        MakeButton("FitBoardButton", screen, new(.24f, .155f), new(.40f, .225f), "Fit", () => SetZoom(1), Surface, Ink);
+        MakeButton("ZoomInButton", screen, new(.42f, .155f), new(.58f, .225f), "+", () => SetZoom(zoom * 1.5f), Surface, Ink);
 
         Button panMode = null;
-        panMode = MakeButton("Pan mode", screen, new(.60f, .155f), new(.94f, .225f), "Pan board", () =>
+        panMode = MakeButton("PanModeButton", screen, new(.60f, .155f), new(.94f, .225f), "Pan board", () =>
         {
             paintScroll.PanOnly = !paintScroll.PanOnly;
             panMode.GetComponentInChildren<Text>().text = paintScroll.PanOnly ? "Resume painting" : "Pan board";
@@ -125,10 +138,10 @@ public sealed partial class GaragePainting : MonoBehaviour
         for (int i = 0; i < 8; i++)
         {
             int number = i + 1;
-            var frame = Region($"Swatch {number}", screen, new(.05f + i * .113f, .045f), new(.151f + i * .113f, .135f));
+            var frame = Region($"Swatch_{number}", screen, new(.05f + i * .113f, .045f), new(.151f + i * .113f, .135f));
             swatchFrames[i] = frame.gameObject.AddComponent<Image>();
             Color background = BmwM8Pattern.Palette[i];
-            var swatch = MakeButton($"Color {number}", frame, new(.075f, .075f), new(.925f, .925f),
+            var swatch = MakeButton($"ColorButton_{number}", frame, new(.075f, .075f), new(.925f, .925f),
                 number.ToString(), () => SelectColor(number), background, i is 2 or 3 or 7 ? Ink : Color.white);
             if (number == selected)
                 selectedSwatch = swatch;
@@ -259,7 +272,7 @@ public sealed partial class GaragePainting : MonoBehaviour
         navigateBack = back;
         viewport = null;
         screen = Region(name, overlay, Vector2.zero, Vector2.one);
-        MakeButton(backText, screen, new(.05f, .90f), new(.29f, .97f), backText, back, Surface, Ink).Select();
+        MakeButton("BackButton", screen, new(.05f, .90f), new(.29f, .97f), backText, back, Surface, Ink).Select();
         Label(Region("Title", screen, new(.31f, .89f), new(.95f, .98f)), title, 64, Ink, TextAnchor.MiddleLeft);
     }
 
@@ -334,5 +347,125 @@ public sealed partial class GaragePainting : MonoBehaviour
         if (caption.Length > 0)
             Label(Region("Label", rect, new(.07f, .04f), new(.93f, .96f)), caption, 40, foreground);
         return button;
+    }
+
+    private void ShowCollection()
+    {
+        NewScreen("VehicleSelection", "Vehicle Collection", "Main menu", Close);
+        CollectionText("CategoryHeading", screen, new(.055f, .77f), new(.945f, .85f), "Choose a country", 43, Ink, true);
+        Button first = null;
+        for (int i = 0; i < CountryNames.Length; i++)
+        {
+            int country = i;
+            float top = .735f - i * .205f;
+            Button category = MakeButton(CountryNames[i].Replace(" ", ""), screen, new(.055f, top - .17f), new(.945f, top),
+                "", () => ShowCountry(country), Border, Ink);
+            var panel = Panel("CategoryCard", category.transform, Vector2.zero, Vector2.one, Surface);
+            panel.offsetMin = Vector2.one * 2;
+            panel.offsetMax = Vector2.one * -2;
+            Panel("CategoryAccent", panel, Vector2.zero, new(.009f, 1), Blue);
+            var flagArea = Region("FlagArea", panel, new(.05f, .20f), new(.23f, .80f));
+            DrawFlag(flagArea, country);
+            CollectionText("CategoryName", panel, new(.28f, .44f), new(.84f, .86f), CountryNames[i], 44, Ink, true);
+            CollectionText("CategoryProgress", panel, new(.28f, .11f), new(.84f, .45f),
+                $"{(i == 0 ? CompletedCount : 0)}/10 completed", 27, Muted);
+            CollectionText("CategoryArrow", panel, new(.88f, .22f), new(.96f, .77f), "›", 45, Blue, true);
+            var navigation = category.colors;
+            navigation.highlightedColor = new Color32(82, 134, 241, 255);
+            navigation.selectedColor = navigation.highlightedColor;
+            category.colors = navigation;
+            first ??= category;
+        }
+        first.Select();
+    }
+
+    private void ShowCountry(int country)
+    {
+        Save();
+        NewScreen("CountryVehicles", CountryNames[country], "Collections", ShowCollection);
+        CollectionText("CountryProgress", screen, new(.055f, .77f), new(.945f, .85f),
+            $"{(country == 0 ? CompletedCount : 0)}/10 completed", 37, Muted);
+
+        if (country != 0)
+        {
+            var empty = Panel("EmptyCollection", screen, new(.055f, .19f), new(.945f, .73f), Surface);
+            DrawFlag(Region("FlagArea", empty, new(.40f, .58f), new(.60f, .84f)), country);
+            Label(Region("EmptyTitle", empty, new(.10f, .30f), new(.90f, .55f)),
+                "No vehicles available yet", 51, Ink).fontStyle = FontStyle.Bold;
+            return;
+        }
+
+        var card = MakeButton("BmwM8Button", screen, new(.055f, .12f), new(.945f, .75f), "", ShowPainting, Border, Ink);
+        var cardBody = Panel("VehicleCard", card.transform, Vector2.zero, Vector2.one, Color.white);
+        cardBody.offsetMin = Vector2.one * 2;
+        cardBody.offsetMax = Vector2.one * -2;
+        var imageArea = Panel("VehicleDisplay", cardBody, new(.014f, .32f), new(.986f, .978f), Stage);
+        var imageInset = Region("PreviewArea", imageArea, new(.04f, .015f), new(.96f, .985f));
+        var artwork = Resources.Load<Texture2D>("UI_Card_BmwM8");
+        DisplayArt(imageInset, "BmwM8Preview", artwork != null ? artwork : preview);
+
+        CollectionText("VehicleName", cardBody, new(.05f, .14f), new(.62f, .30f), "BMW M8", 67, Ink, true);
+        CollectionText("VehicleProgress", cardBody, new(.05f, .05f), new(.58f, .14f),
+            progress == total ? "Complete" : $"{progress}/{total} cells painted", 31, Muted);
+        var action = Panel("PaintAction", cardBody, new(.60f, .075f), new(.95f, .235f), Blue);
+        Label(Region("PaintActionLabel", action, new(.06f, .07f), new(.94f, .93f)),
+            progress == total ? "Open painting" : progress > 0 ? "Continue painting" : "Start painting", 35, Color.white).fontStyle = FontStyle.Bold;
+        var navigation = card.colors;
+        navigation.highlightedColor = new Color32(82, 134, 241, 255);
+        navigation.selectedColor = navigation.highlightedColor;
+        card.colors = navigation;
+        card.Select();
+    }
+
+    private void DrawFlag(RectTransform area, int country)
+    {
+        var flag = Panel("Flag", area, Vector2.zero, Vector2.one, Border);
+        var aspect = flag.gameObject.AddComponent<AspectRatioFitter>();
+        aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+        aspect.aspectRatio = 1.5f;
+        var center = Panel("FlagInterior", flag, new(.02f, .025f), new(.98f, .975f), Color.white);
+        var colors = FlagColors[country];
+        if (country == 1)
+        {
+            Label(Region("FlagDisc", center, new(.22f, .08f), new(.78f, .92f)), "●", 160, colors[1]);
+            return;
+        }
+
+        for (int i = 0; i < colors.Length; i++)
+        {
+            float start = i / 3f;
+            float end = (i + 1) / 3f;
+            if (country == 0)
+                Panel("FlagStripe", center, new(0, 1 - end), new(1, 1 - start), colors[i]);
+            else
+                Panel("FlagStripe", center, new(start, 0), new(end, 1), colors[i]);
+        }
+    }
+
+    private static RectTransform Panel(string name, Transform parent, Vector2 low, Vector2 high, Color color)
+    {
+        var panel = Region(name, parent, low, high);
+        var image = panel.gameObject.AddComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        return panel;
+    }
+
+    private void CollectionText(string name, Transform parent, Vector2 low, Vector2 high, string value, int size, Color color, bool bold = false)
+    {
+        var text = Label(Region(name, parent, low, high), value, size, color, TextAnchor.MiddleLeft);
+        if (bold)
+            text.fontStyle = FontStyle.Bold;
+    }
+
+    private static void DisplayArt(RectTransform parent, string name, Texture2D texture)
+    {
+        var art = Region(name, parent, Vector2.zero, Vector2.one);
+        var image = art.gameObject.AddComponent<RawImage>();
+        image.texture = texture;
+        image.raycastTarget = false;
+        var aspect = art.gameObject.AddComponent<AspectRatioFitter>();
+        aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+        aspect.aspectRatio = (float)texture.width / texture.height;
     }
 }
