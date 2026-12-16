@@ -8,7 +8,7 @@ Figma board: [link]
 
 ## 1. Concept
 
-Pixel Garage is a color-by-number game about cars. The player chooses a country, picks a vehicle and paints its pixel art cell by cell using the numbered palette. The goal is to finish every painting and complete the vehicle collection.
+Pixel Garage is a color-by-number game about cars. The player chooses a country, picks a vehicle and paints its pixel art cell by cell using the numbered palette. The goal is to finish every painting and complete the vehicle collection. The German collection has 10 performance cars; Japanese and Italian collections are planned.
 
 ## 2. Core Mechanic
 
@@ -92,9 +92,11 @@ Status: Planned / Wireframed / In Unity / Done
 
 ## 10. AI Use
 
-I used Claude.
+I used Claude and an AI image tool.
 
 ## 11. Credits & Licences
 
 - [DOTween](https://dotween.demigiant.com) v1.3.045 by Demigiant, free version, [DOTween licence](https://dotween.demigiant.com/license.php).
-- Images, fonts and sounds: to be completed.
+- BMW M8 card art and pixel map: made with an AI image tool from a reference picture found on Google.
+- Car names and designs belong to their manufacturers. This is a non-commercial student project.
+- Other images, fonts and sounds: to be completed.

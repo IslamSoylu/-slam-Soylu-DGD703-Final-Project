@@ -8,14 +8,22 @@ using UnityEngine.UI;
 
 public sealed class BmwM8FlowTests
 {
-    private const string SaveKey = "PixelGarage.BmwM8.Paint.v1";
-    private string previousSave;
+    private static readonly string[] Vehicles =
+    {
+        "BmwM8", "Porsche911", "Taycan", "Cayman", "AudiR8", "AudiRS6", "AudiEtronGT", "AmgGT", "AmgG63", "BmwM4"
+    };
+    private readonly string[] previousSaves = new string[10];
+
+    private static string SaveKey(string id) => $"PixelGarage.{id}.Paint.v1";
 
     [UnitySetUp]
     public IEnumerator SetUp()
     {
-        previousSave = PlayerPrefs.GetString(SaveKey, null);
-        PlayerPrefs.DeleteKey(SaveKey);
+        for (int i = 0; i < Vehicles.Length; i++)
+        {
+            previousSaves[i] = PlayerPrefs.GetString(SaveKey(Vehicles[i]), null);
+            PlayerPrefs.DeleteKey(SaveKey(Vehicles[i]));
+        }
         yield return SceneManager.LoadSceneAsync("MainMenu");
     }
 
@@ -24,10 +32,13 @@ public sealed class BmwM8FlowTests
     {
         // Unload the garage before restoring the user's save so OnDestroy cannot overwrite it.
         yield return SceneManager.LoadSceneAsync("MainMenu");
-        if (previousSave == null)
-            PlayerPrefs.DeleteKey(SaveKey);
-        else
-            PlayerPrefs.SetString(SaveKey, previousSave);
+        for (int i = 0; i < Vehicles.Length; i++)
+        {
+            if (string.IsNullOrEmpty(previousSaves[i]))
+                PlayerPrefs.DeleteKey(SaveKey(Vehicles[i]));
+            else
+                PlayerPrefs.SetString(SaveKey(Vehicles[i]), previousSaves[i]);
+        }
         PlayerPrefs.Save();
     }
 
@@ -127,7 +138,32 @@ public sealed class BmwM8FlowTests
         Click("BackButton");
         yield return null;
         StringAssert.Contains("1/10 completed", GameObject.Find("CountryProgress").GetComponent<Text>().text);
-    }
+
+        // Every other German car opens, and each of its eight colors can finish it.
+        for (int i = 1; i < Vehicles.Length; i++)
+        {
+            Click($"{Vehicles[i]}Button");
+            yield return null;
+            grid = GameObject.Find("PixelGrid").GetComponent<RectTransform>();
+            for (int number = 1; number <= 8; number++)
+            {
+                Click($"ColorButton_{number}");
+                int matching = 0;
+                foreach (Transform cell in grid)
+                {
+                    var button = cell.GetComponentInChildren<Button>();
+                    if (button.GetComponentInChildren<Text>(true).text != number.ToString())
+                        continue;
+                    button.onClick.Invoke();
+                    matching++;
+                }
+                Assert.That(matching, Is.GreaterThan(0), $"{Vehicles[i]} color {number}");
+            }
+            StringAssert.Contains($"{grid.childCount}/{grid.childCount}", GameObject.Find("Progress").GetComponent<Text>().text);
+            Click("BackButton");
+            yield return null;
+            StringAssert.Contains($"{i + 1}/10 completed", GameObject.Find("CountryProgress").GetComponent<Text>().text);
+        }    }
 
     private static Vector2 ScreenCenter(Transform cell) =>
         RectTransformUtility.WorldToScreenPoint(null, cell.position);

@@ -1,16 +1,17 @@
 using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public sealed class GaragePainting : MonoBehaviour
 {
-    private const string SaveKey = "PixelGarage.BmwM8.Paint.v1";
     private static readonly Color Ink = new Color32(17, 27, 43, 255);
     private static readonly Color Surface = new Color32(239, 244, 249, 255);
     private static readonly Color Blue = new Color32(24, 53, 129, 255);
-    private readonly int width = BmwM8Pattern.Width;
-    private readonly int height = BmwM8Pattern.Height;
+    private Vehicle vehicle;
+    private int width;
+    private int height;
     private readonly Image[] swatchFrames = new Image[8];
     private char[] painted;
     private int total;
@@ -27,7 +28,6 @@ public sealed class GaragePainting : MonoBehaviour
     private Text status;
     private Image[] cellImages;
     private Text[] cellLabels;
-    private Texture2D preview;
     private Font font;
     private Action close;
     private static readonly string[] CountryNames = { "German Cars", "Japanese Cars", "Italian Cars" };
@@ -42,29 +42,33 @@ public sealed class GaragePainting : MonoBehaviour
     private static readonly Color Stage = new Color32(230, 239, 248, 255);
     private Action navigateBack;
 
-    private int CompletedCount => progress == total ? 1 : 0;
+    private static int CompletedCount => VehicleCatalog.German.Count(v => v.PaintedCount() == v.CellCount);
 
     internal void Open(Transform canvas, Action onClose)
     {
         close = onClose;
         font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        preview = BmwM8Pattern.CreatePreview();
-        LoadProgress();
         overlay = Region("GarageOverlay", canvas, Vector2.zero, Vector2.one);
         overlay.SetAsLastSibling();
         overlay.gameObject.AddComponent<Image>().color = Color.white;
         ShowCollection();
     }
 
-    private void LoadProgress()
+    private void LoadProgress(Vehicle chosen)
     {
-        string saved = PlayerPrefs.GetString(SaveKey);
+        vehicle = chosen;
+        width = vehicle.Width;
+        height = vehicle.Height;
+        total = vehicle.CellCount;
+        progress = 0;
+        selected = 1;
+        dirty = false;
+        string saved = PlayerPrefs.GetString(vehicle.SaveKey);
         painted = new string('0', width * height).ToCharArray();
         for (int i = 0; i < painted.Length; i++)
         {
-            if (BmwM8Pattern.NumberAt(i % width, i / width) == 0)
+            if (vehicle.NumberAt(i % width, i / width) == 0)
                 continue;
-            total++;
             if (saved.Length == painted.Length && saved[i] == '1')
             {
                 painted[i] = '1';
@@ -73,9 +77,10 @@ public sealed class GaragePainting : MonoBehaviour
         }
     }
 
-    private void ShowPainting()
+    private void ShowPainting(Vehicle chosen)
     {
-        NewScreen("Painting", "BMW M8", "Vehicles", () => ShowCountry(0));
+        LoadProgress(chosen);
+        NewScreen("Painting", vehicle.Name, "Vehicles", () => ShowCountry(0));
         status = Label(Region("Progress", screen, new(.07f, .79f), new(.93f, .85f)), "", 35, Ink);
         zoom = 1;
         viewportSize = Vector2.zero;
@@ -99,7 +104,7 @@ public sealed class GaragePainting : MonoBehaviour
         for (int y = 0; y < height; y++)
         for (int x = 0; x < width; x++)
         {
-            int number = BmwM8Pattern.NumberAt(x, y);
+            int number = vehicle.NumberAt(x, y);
             if (number == 0)
                 continue;
 
@@ -140,9 +145,9 @@ public sealed class GaragePainting : MonoBehaviour
             int number = i + 1;
             var frame = Region($"Swatch_{number}", screen, new(.05f + i * .113f, .045f), new(.151f + i * .113f, .135f));
             swatchFrames[i] = frame.gameObject.AddComponent<Image>();
-            Color background = BmwM8Pattern.Palette[i];
+            Color background = vehicle.Palette[i];
             var swatch = MakeButton($"ColorButton_{number}", frame, new(.075f, .075f), new(.925f, .925f),
-                number.ToString(), () => SelectColor(number), background, i is 2 or 3 or 7 ? Ink : Color.white);
+                number.ToString(), () => SelectColor(number), background, background.grayscale > .55f ? Ink : Color.white);
             if (number == selected)
                 selectedSwatch = swatch;
         }
@@ -186,7 +191,7 @@ public sealed class GaragePainting : MonoBehaviour
                 continue;
 
             int cell = CellAt(Vector2.Lerp(start, end, fraction));
-            if (cell >= 0 && cellImages[cell] != null && BmwM8Pattern.NumberAt(cell % width, cell / width) == selected)
+            if (cell >= 0 && cellImages[cell] != null && vehicle.NumberAt(cell % width, cell / width) == selected)
                 PaintCell(cell, selected, cellImages[cell], cellLabels[cell]);
         }
     }
@@ -213,7 +218,7 @@ public sealed class GaragePainting : MonoBehaviour
     private void DisplayCell(int cell, int number, Image image, Text label)
     {
         bool filled = painted[cell] == '1';
-        image.color = filled ? BmwM8Pattern.Palette[number - 1] : Color.white;
+        image.color = filled ? vehicle.Palette[number - 1] : Color.white;
         label.enabled = !filled;
     }
 
@@ -228,7 +233,7 @@ public sealed class GaragePainting : MonoBehaviour
     private void UpdateStatus()
     {
         status.text = progress == total
-            ? $"BMW M8 complete  ·  {total}/{total}"
+            ? $"{vehicle.Name} complete  ·  {total}/{total}"
             : $"Color {selected}  ·  {progress}/{total}  ·  Tap or drag to paint";
     }
 
@@ -288,7 +293,7 @@ public sealed class GaragePainting : MonoBehaviour
     {
         if (!dirty)
             return;
-        PlayerPrefs.SetString(SaveKey, new string(painted));
+        PlayerPrefs.SetString(vehicle.SaveKey, new string(painted));
         PlayerPrefs.Save();
         dirty = false;
     }
@@ -304,8 +309,6 @@ public sealed class GaragePainting : MonoBehaviour
     private void OnDestroy()
     {
         Save();
-        if (preview != null)
-            Destroy(preview);
     }
 
     private static RectTransform Region(string name, Transform parent, Vector2 low, Vector2 high)
@@ -368,7 +371,7 @@ public sealed class GaragePainting : MonoBehaviour
             DrawFlag(flagArea, country);
             CollectionText("CategoryName", panel, new(.28f, .44f), new(.84f, .86f), CountryNames[i], 44, Ink, true);
             CollectionText("CategoryProgress", panel, new(.28f, .11f), new(.84f, .45f),
-                $"{(i == 0 ? CompletedCount : 0)}/10 completed", 27, Muted);
+                $"{(i == 0 ? CompletedCount : 0)}/{VehicleCatalog.German.Length} completed", 27, Muted);
             CollectionText("CategoryArrow", panel, new(.88f, .22f), new(.96f, .77f), "›", 45, Blue, true);
             var navigation = category.colors;
             navigation.highlightedColor = new Color32(82, 134, 241, 255);
@@ -384,7 +387,7 @@ public sealed class GaragePainting : MonoBehaviour
         Save();
         NewScreen("CountryVehicles", CountryNames[country], "Collections", ShowCollection);
         CollectionText("CountryProgress", screen, new(.055f, .77f), new(.945f, .85f),
-            $"{(country == 0 ? CompletedCount : 0)}/10 completed", 37, Muted);
+            $"{(country == 0 ? CompletedCount : 0)}/{VehicleCatalog.German.Length} completed", 37, Muted);
 
         if (country != 0)
         {
@@ -395,26 +398,37 @@ public sealed class GaragePainting : MonoBehaviour
             return;
         }
 
-        var card = MakeButton("BmwM8Button", screen, new(.055f, .12f), new(.945f, .75f), "", ShowPainting, Border, Ink);
-        var cardBody = Panel("VehicleCard", card.transform, Vector2.zero, Vector2.one, Color.white);
-        cardBody.offsetMin = Vector2.one * 2;
-        cardBody.offsetMax = Vector2.one * -2;
-        var imageArea = Panel("VehicleDisplay", cardBody, new(.014f, .32f), new(.986f, .978f), Stage);
-        var imageInset = Region("PreviewArea", imageArea, new(.04f, .015f), new(.96f, .985f));
-        var artwork = Resources.Load<Texture2D>("UI_Card_BmwM8");
-        DisplayArt(imageInset, "BmwM8Preview", artwork != null ? artwork : preview);
+        Button first = null;
+        for (int i = 0; i < VehicleCatalog.German.Length; i++)
+        {
+            float left = i % 2 == 0 ? .055f : .51f;
+            float top = .755f - i / 2 * .146f;
+            var card = VehicleCard(VehicleCatalog.German[i], new(left, top - .136f), new(left + .435f, top));
+            first ??= card;
+        }
+        first.Select();
+    }
 
-        CollectionText("VehicleName", cardBody, new(.05f, .14f), new(.62f, .30f), "BMW M8", 67, Ink, true);
-        CollectionText("VehicleProgress", cardBody, new(.05f, .05f), new(.58f, .14f),
-            progress == total ? "Complete" : $"{progress}/{total} cells painted", 31, Muted);
-        var action = Panel("PaintAction", cardBody, new(.60f, .075f), new(.95f, .235f), Blue);
-        Label(Region("PaintActionLabel", action, new(.06f, .07f), new(.94f, .93f)),
-            progress == total ? "Open painting" : progress > 0 ? "Continue painting" : "Start painting", 35, Color.white).fontStyle = FontStyle.Bold;
+    private Button VehicleCard(Vehicle entry, Vector2 low, Vector2 high)
+    {
+        var card = MakeButton($"{entry.Id}Button", screen, low, high, "", () => ShowPainting(entry), Border, Ink);
+        var body = Panel("VehicleCard", card.transform, Vector2.zero, Vector2.one, Color.white);
+        body.offsetMin = Vector2.one * 2;
+        body.offsetMax = Vector2.one * -2;
+        var display = Panel("VehicleDisplay", body, new(.02f, .36f), new(.98f, .97f), Stage);
+        var artwork = Resources.Load<Texture2D>($"UI_Card_{entry.Id}");
+        DisplayArt(Region("PreviewArea", display, new(.04f, .04f), new(.96f, .96f)),
+            $"{entry.Id}Preview", artwork != null ? artwork : entry.Preview());
+
+        CollectionText("VehicleName", body, new(.06f, .17f), new(.94f, .36f), entry.Name, 34, Ink, true);
+        int done = entry.PaintedCount();
+        CollectionText("VehicleProgress", body, new(.06f, .03f), new(.94f, .17f),
+            done == entry.CellCount ? "Complete" : $"{done}/{entry.CellCount} cells painted", 24, Muted);
         var navigation = card.colors;
         navigation.highlightedColor = new Color32(82, 134, 241, 255);
         navigation.selectedColor = navigation.highlightedColor;
         card.colors = navigation;
-        card.Select();
+        return card;
     }
 
     private void DrawFlag(RectTransform area, int country)
