@@ -181,6 +181,8 @@ public sealed class GaragePainting : MonoBehaviour
         }
         SelectColor(selected);
         selectedSwatch.Select();
+        if (progress == total)
+            RevealArt();
     }
 
     private bool CanStartStroke(Vector2 position, Camera eventCamera)
@@ -244,8 +246,21 @@ public sealed class GaragePainting : MonoBehaviour
         if (progress == total)
         {
             Save();
+            RevealArt();
             ShowWin();
         }
+    }
+
+    // A finished board turns into the car's real artwork. It follows zoom and pan with the grid.
+    private void RevealArt()
+    {
+        var artwork = Resources.Load<Texture2D>($"UI_Card_{vehicle.Id}");
+        if (artwork == null || board.Find("FinishedArt") != null)
+            return;
+
+        var cover = Panel("FinishedArt", board, Vector2.zero, Vector2.one, ModalPanel.Cream);
+        DisplayArt(Region("ArtArea", cover, new(.01f, .01f), new(.99f, .99f)), "FinishedPicture", artwork);
+        cover.gameObject.AddComponent<CanvasGroup>().DOFade(1, .8f).From(0).SetUpdate(true).SetLink(cover.gameObject);
     }
 
     private void PopStatus()

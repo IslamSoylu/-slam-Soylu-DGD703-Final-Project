@@ -215,7 +215,7 @@ public sealed class BmwM8FlowTests
             foreach (Transform cell in grid)
             {
                 var button = cell.GetComponentInChildren<Button>();
-                if (button.GetComponentInChildren<TMP_Text>().text == number.ToString())
+                if (button != null && button.GetComponentInChildren<TMP_Text>().text == number.ToString())
                     button.onClick.Invoke();
             }
         }
@@ -232,6 +232,7 @@ public sealed class BmwM8FlowTests
             Click($"{Vehicles[i]}Button");
             yield return null;
             grid = GameObject.Find("PixelGrid").GetComponent<RectTransform>();
+            int cells = grid.childCount;
             for (int number = 1; number <= 8; number++)
             {
                 Click($"ColorButton_{number}");
@@ -239,15 +240,16 @@ public sealed class BmwM8FlowTests
                 foreach (Transform cell in grid)
                 {
                     var button = cell.GetComponentInChildren<Button>();
-                    if (button.GetComponentInChildren<TMP_Text>(true).text != number.ToString())
+                    if (button == null || button.GetComponentInChildren<TMP_Text>(true).text != number.ToString())
                         continue;
                     button.onClick.Invoke();
                     matching++;
                 }
                 Assert.That(matching, Is.GreaterThan(0), $"{Vehicles[i]} color {number}");
             }
-            StringAssert.Contains($"{grid.childCount}/{grid.childCount}", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
+            StringAssert.Contains($"{cells}/{cells}", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
             Assert.That(GameObject.Find("WinPanel"), Is.Not.Null);
+            Assert.That(grid.Find("FinishedArt"), Is.Not.Null, "the finished board shows the car artwork");
             int completed = i + 1;
             if (i == Vehicles.Length - 1)
             {
