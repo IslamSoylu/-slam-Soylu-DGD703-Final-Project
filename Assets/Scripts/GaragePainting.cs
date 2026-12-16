@@ -8,9 +8,9 @@ using static UiFactory;
 
 public sealed class GaragePainting : MonoBehaviour
 {
-    private static readonly Color Ink = new Color32(17, 27, 43, 255);
-    private static readonly Color Surface = new Color32(239, 244, 249, 255);
-    private static readonly Color Blue = new Color32(24, 53, 129, 255);
+    private static readonly Color Ink = new Color32(42, 30, 63, 255);
+    private static readonly Color Surface = new Color32(255, 241, 220, 255);
+    private static readonly Color Blue = new Color32(255, 138, 61, 255);
     private Vehicle vehicle;
     private int width;
     private int height;
@@ -41,9 +41,9 @@ public sealed class GaragePainting : MonoBehaviour
         new Color32[] { new(255, 255, 255, 255), new(194, 33, 65, 255) },
         new Color32[] { new(34, 145, 97, 255), new(255, 255, 255, 255), new(203, 55, 66, 255) }
     };
-    private static readonly Color Muted = new Color32(80, 96, 119, 255);
-    private static readonly Color Border = new Color32(214, 225, 239, 255);
-    private static readonly Color Stage = new Color32(230, 239, 248, 255);
+    private static readonly Color Muted = new Color32(103, 82, 120, 255);
+    private static readonly Color Border = new Color32(255, 200, 69, 255);
+    private static readonly Color Stage = new Color32(228, 217, 239, 255);
 
     private static int CompletedCount => VehicleCatalog.German.Count(v => v.PaintedCount() == v.CellCount);
 
@@ -102,7 +102,9 @@ public sealed class GaragePainting : MonoBehaviour
         scroll.movementType = ScrollRect.MovementType.Clamped;
         scroll.inertia = false;
         viewport = Region("BoardViewport", scrollArea, Vector2.zero, Vector2.one);
-        viewport.gameObject.AddComponent<Image>().color = Surface;
+        var boardBackground = viewport.gameObject.AddComponent<Image>();
+        boardBackground.color = Surface;
+        Frame(boardBackground);
         viewport.gameObject.AddComponent<RectMask2D>();
         board = Region("PixelGrid", viewport, new(.5f, .5f), new(.5f, .5f));
         scroll.viewport = viewport;
@@ -399,9 +401,10 @@ public sealed class GaragePainting : MonoBehaviour
             Button category = MakeButton(CountryNames[i].Replace(" ", ""), screen, new(.055f, top - .17f), new(.945f, top),
                 "", () => ShowCountry(country), Border, Ink);
             var panel = Panel("CategoryCard", category.transform, Vector2.zero, Vector2.one, Surface);
-            panel.offsetMin = Vector2.one * 2;
-            panel.offsetMax = Vector2.one * -2;
-            Panel("CategoryAccent", panel, Vector2.zero, new(.009f, 1), Blue);
+            panel.offsetMin = Vector2.one * 8;
+            panel.offsetMax = Vector2.one * -8;
+            Frame(panel.GetComponent<Image>());
+            Panel("CategoryAccent", panel, new(.02f, .08f), new(.032f, .92f), Blue);
             var flagArea = Region("FlagArea", panel, new(.05f, .20f), new(.23f, .80f));
             DrawFlag(flagArea, country);
             CollectionText("CategoryName", panel, new(.28f, .44f), new(.84f, .86f), CountryNames[i], 44, Ink, true);
@@ -427,6 +430,7 @@ public sealed class GaragePainting : MonoBehaviour
         if (country != 0)
         {
             var empty = Panel("EmptyCollection", screen, new(.055f, .19f), new(.945f, .73f), Surface);
+            Frame(empty.GetComponent<Image>());
             DrawFlag(Region("FlagArea", empty, new(.40f, .58f), new(.60f, .84f)), country);
             Label(Region("EmptyTitle", empty, new(.10f, .30f), new(.90f, .55f)),
                 "No vehicles available yet", 51, Ink).fontStyle = FontStyle.Bold;
@@ -447,17 +451,18 @@ public sealed class GaragePainting : MonoBehaviour
     private Button VehicleCard(Vehicle entry, Vector2 low, Vector2 high)
     {
         var card = MakeButton($"{entry.Id}Button", screen, low, high, "", () => ShowPainting(entry), Border, Ink);
-        var body = Panel("VehicleCard", card.transform, Vector2.zero, Vector2.one, Color.white);
-        body.offsetMin = Vector2.one * 2;
-        body.offsetMax = Vector2.one * -2;
-        var display = Panel("VehicleDisplay", body, new(.02f, .36f), new(.98f, .97f), Stage);
+        var body = Panel("VehicleCard", card.transform, Vector2.zero, Vector2.one, Surface);
+        body.offsetMin = Vector2.one * 8;
+        body.offsetMax = Vector2.one * -8;
+        Frame(body.GetComponent<Image>());
+        var display = Panel("VehicleDisplay", body, new(.04f, .37f), new(.96f, .95f), Stage);
         var artwork = Resources.Load<Texture2D>($"UI_Card_{entry.Id}");
         DisplayArt(Region("PreviewArea", display, new(.04f, .04f), new(.96f, .96f)),
             $"{entry.Id}Preview", artwork != null ? artwork : entry.Preview());
 
-        CollectionText("VehicleName", body, new(.06f, .17f), new(.94f, .36f), entry.Name, 34, Ink, true);
+        CollectionText("VehicleName", body, new(.07f, .21f), new(.93f, .37f), entry.Name, 34, Ink, true);
         int done = entry.PaintedCount();
-        CollectionText("VehicleProgress", body, new(.06f, .03f), new(.94f, .17f),
+        CollectionText("VehicleProgress", body, new(.07f, .08f), new(.93f, .21f),
             done == entry.CellCount ? "Complete" : $"{done}/{entry.CellCount} cells painted", 24, Muted);
         var navigation = card.colors;
         navigation.highlightedColor = new Color32(82, 134, 241, 255);

@@ -6,6 +6,16 @@ using UnityEngine.UI;
 internal static class UiFactory
 {
     private static Font font;
+    private static Sprite frame;
+
+    // Gives an image the 9-sliced pixel outline; the image colour tints its face.
+    internal static void Frame(Image image)
+    {
+        if (frame == null)
+            frame = Resources.Load<Sprite>("UI_Button_Pixel");
+        image.sprite = frame;
+        image.type = Image.Type.Sliced;
+    }
 
     internal static RectTransform Region(string name, Transform parent, Vector2 low, Vector2 high)
     {
@@ -49,6 +59,7 @@ internal static class UiFactory
         var rect = Region(name, parent, low, high);
         var image = rect.gameObject.AddComponent<Image>();
         image.color = background;
+        Frame(image);
         var button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
         var colors = button.colors;

@@ -23,6 +23,7 @@ internal static class ModalPanel
         var box = Panel("ModalBox", frame, Vector2.zero, Vector2.one, Box);
         box.offsetMin = Vector2.one * 8;
         box.offsetMax = Vector2.one * -8;
+        Frame(box.GetComponent<Image>());
         frame.localScale = Vector3.one * .6f;
         frame.DOScale(1, .35f).SetEase(Ease.OutBack).SetUpdate(true).SetLink(root.gameObject);
 

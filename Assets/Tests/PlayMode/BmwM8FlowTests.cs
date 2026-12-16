@@ -88,6 +88,14 @@ public sealed class BmwM8FlowTests
         Click("PauseSettingsButton");
         yield return new WaitForSecondsRealtime(.4f);
         Assert.That(GameObject.Find("SettingsPanel"), Is.Not.Null);
+        var music = GameObject.Find("MusicToggle").GetComponent<Toggle>();
+        var speaker = GameObject.Find("MusicPlayer").GetComponent<AudioSource>();
+        Assert.That(speaker.clip, Is.Not.Null);
+        bool wasOn = music.isOn;
+        music.isOn = !wasOn;
+        Assert.That(speaker.mute, Is.EqualTo(wasOn), "music toggle mutes and unmutes");
+        music.isOn = wasOn;
+        Assert.That(GameObject.Find("QualityDropdown").GetComponent<Dropdown>().options.Count, Is.EqualTo(QualitySettings.names.Length));
         Click("SettingsBackButton");
         yield return new WaitForSecondsRealtime(.4f);
         Assert.That(GameObject.Find("SettingsPanel"), Is.Null);

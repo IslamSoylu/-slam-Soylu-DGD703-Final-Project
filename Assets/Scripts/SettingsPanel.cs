@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,6 +14,9 @@ public sealed class SettingsPanel : MonoBehaviour
     [SerializeField] private Button volumeDownButton;
     [SerializeField] private Button volumeUpButton;
     [SerializeField] private Button backButton;
+    [SerializeField] private Toggle musicToggle;
+    [SerializeField] private Text musicLabel;
+    [SerializeField] private Dropdown qualityDropdown;
 
     internal Action Closed;
     private bool closing;
@@ -33,6 +37,8 @@ public sealed class SettingsPanel : MonoBehaviour
         volumeDownButton.onClick.AddListener(() => ChangeVolume(-1));
         volumeUpButton.onClick.AddListener(() => ChangeVolume(1));
         backButton.onClick.AddListener(Back);
+        musicToggle.onValueChanged.AddListener(ChangeMusic);
+        qualityDropdown.onValueChanged.AddListener(QualityOption.Choose);
     }
 
     internal void Open()
@@ -40,6 +46,7 @@ public sealed class SettingsPanel : MonoBehaviour
         closing = false;
         gameObject.SetActive(true);
         ShowVolume();
+        ShowOptions();
         backButton.Select();
     }
 
@@ -65,6 +72,23 @@ public sealed class SettingsPanel : MonoBehaviour
         PlayerPrefs.SetInt(VolumeKey, step);
         PlayerPrefs.Save();
         ShowVolume();
+    }
+
+    private void ChangeMusic(bool on)
+    {
+        MusicPlayer.Enabled = on;
+        ShowOptions();
+        musicToggle.transform.DOKill(true);
+        musicToggle.transform.DOPunchScale(Vector3.one * .1f, ButtonPunch.Duration).SetUpdate(true).SetLink(gameObject);
+    }
+
+    private void ShowOptions()
+    {
+        musicToggle.SetIsOnWithoutNotify(MusicPlayer.Enabled);
+        musicLabel.text = MusicPlayer.Enabled ? "Music: On" : "Music: Off";
+        qualityDropdown.ClearOptions();
+        qualityDropdown.AddOptions(QualitySettings.names.Select(level => $"Quality: {level}").ToList());
+        qualityDropdown.SetValueWithoutNotify(QualitySettings.GetQualityLevel());
     }
 
     private void ShowVolume()
