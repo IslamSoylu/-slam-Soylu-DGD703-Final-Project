@@ -23,7 +23,7 @@ Pixel Garage is a color-by-number game about cars. The player chooses a country,
 | Left click / Tap | Press buttons, select a color, paint a cell |
 | Drag | Paint several cells (or move the board in pan mode) |
 | `+` / `-` / `Fit` buttons | Zoom in, zoom out, fit the board |
-| ESC | Go back (will open Pause on the Game HUD) |
+| ESC | Go back, open or close Pause on the Game HUD |
 
 ## 4. UI Vision
 
@@ -44,30 +44,31 @@ Pixel Garage is a color-by-number game about cars. The player chooses a country,
 
 ```
 Assets/
-  Scenes/    MainMenu (Splash and Game are planned)
+  Scenes/    Splash, MainMenu, Game
   Scripts/
   Art/UI/
+  Prefabs/   SettingsPanel
   Plugins/   DOTween
   Settings/  URP settings
   Tests/     PlayMode tests
 References/  concept images
 ```
 
-`Fonts/`, `Prefabs/` and `Audio/` will be added together with their first files.
+`Fonts/` and `Audio/` will be added together with their first files.
 
-- Scenes in Build order (target): 0 Splash · 1 MainMenu · 2 Game
+- Scenes in Build order: 0 Splash · 1 MainMenu · 2 Game
 - Naming: PascalCase, no spaces, no Turkish characters (e.g. `UI_Button_Play.png`, `GarageMenu.cs`)
 
 ## 7. Screen List
 
 | # | Screen | What's on it | Goes to | Status |
 |---|---|---|---|---|
-| 1 | Splash | Logo, loading bar | Main Menu (auto) | Planned |
+| 1 | Splash | Logo, loading bar | Main Menu (auto) | In Unity |
 | 2 | Main Menu | Title, Play, Settings, Quit | Game, Settings | In Unity |
 | 3 | Settings | Volume steps, music toggle, quality dropdown, Back | Main Menu / Pause | In Unity (volume and Back only) |
-| 4 | Game HUD | Vehicle selection, painting board, progress, palette, zoom, Pause | Pause, Win | In Unity (no Pause button yet) |
-| 5 | Pause | Resume, Settings, Main Menu | Game, Settings, Main Menu | Planned |
-| 6 | Win | Finished painting, cells painted, Paint Again, Main Menu | Game, Main Menu | Planned |
+| 4 | Game HUD | Vehicle selection, painting board, progress, palette, zoom, Pause | Pause, Win | In Unity |
+| 5 | Pause | Resume, Settings, Main Menu | Game, Settings, Main Menu | In Unity |
+| 6 | Win | Finished painting, cells painted, Paint Again, Main Menu | Game, Main Menu | In Unity |
 
 Status: Planned / Wireframed / In Unity / Done
 
@@ -77,9 +78,9 @@ Status: Planned / Wireframed / In Unity / Done
 |---|---|---|---|---|---|
 | 1 | Main Menu buttons | Punch scale | Click | DOPunchScale | Done |
 | 2 | Title | Breathing | Always (loop) | DOScale + Yoyo | Done |
-| 3 | Splash bar | Fill, then punch | Scene start | DOFillAmount, DOPunchScale | Planned |
-| 4 | Progress text | Pop | Cell painted | DOPunchScale | Planned |
-| 5 | Win panel | Scale in + fade | Painting completed | DOScale, DOFade | Planned |
+| 3 | Splash bar | Fill, then punch | Scene start | DOFillAmount, DOPunchScale | Done |
+| 4 | Progress text | Pop | Cell painted | DOPunchScale | Done |
+| 5 | Win panel | Scale in + fade | Painting completed | DOScale, DOFade | Done |
 
 ## 9. Playtest
 

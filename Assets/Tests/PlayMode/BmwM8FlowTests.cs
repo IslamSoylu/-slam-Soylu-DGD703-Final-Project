@@ -43,6 +43,14 @@ public sealed class BmwM8FlowTests
     }
 
     [UnityTest]
+    public IEnumerator SplashLoadsMainMenu()
+    {
+        yield return SceneManager.LoadSceneAsync("Splash");
+        yield return new WaitForSecondsRealtime(3f);
+        Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("MainMenu"));
+    }
+
+    [UnityTest]
     public IEnumerator PlaySelectPaintCompleteAndRestore()
     {
         var title = GameObject.Find("TitleImage").transform;
@@ -74,6 +82,19 @@ public sealed class BmwM8FlowTests
         Assert.That(grid.childCount, Is.EqualTo(747));
         float fittedWidth = grid.rect.width;
         Assert.That(fittedWidth, Is.GreaterThan(0));
+        // Pause, open the settings from it, come back and resume.
+        Click("PauseButton");
+        Assert.That(GameObject.Find("PausePanel"), Is.Not.Null);
+        Click("PauseSettingsButton");
+        yield return new WaitForSecondsRealtime(.4f);
+        Assert.That(GameObject.Find("SettingsPanel"), Is.Not.Null);
+        Click("SettingsBackButton");
+        yield return new WaitForSecondsRealtime(.4f);
+        Assert.That(GameObject.Find("SettingsPanel"), Is.Null);
+        Click("ResumeButton");
+        yield return null;
+        Assert.That(GameObject.Find("PausePanel"), Is.Null);
+
         Click("ZoomInButton");
         Assert.That(grid.rect.width, Is.GreaterThan(fittedWidth));
         Click("FitBoardButton");
@@ -113,9 +134,9 @@ public sealed class BmwM8FlowTests
         Click("BackButton");
         yield return null;
         Click("BackButton");
-        yield return null;
-        Click("PlayButton");
         yield return new WaitForSecondsRealtime(.5f);
+        Click("PlayButton");
+        yield return new WaitForSecondsRealtime(.6f);
         Click("GermanCars");
         Click("BmwM8Button");
         yield return null;
@@ -135,6 +156,7 @@ public sealed class BmwM8FlowTests
         }
 
         StringAssert.Contains("747/747", GameObject.Find("Progress").GetComponent<Text>().text);
+        Assert.That(GameObject.Find("WinPanel"), Is.Not.Null);
         Click("BackButton");
         yield return null;
         StringAssert.Contains("1/10 completed", GameObject.Find("CountryProgress").GetComponent<Text>().text);
@@ -160,9 +182,20 @@ public sealed class BmwM8FlowTests
                 Assert.That(matching, Is.GreaterThan(0), $"{Vehicles[i]} color {number}");
             }
             StringAssert.Contains($"{grid.childCount}/{grid.childCount}", GameObject.Find("Progress").GetComponent<Text>().text);
+            Assert.That(GameObject.Find("WinPanel"), Is.Not.Null);
+            int completed = i + 1;
+            if (i == Vehicles.Length - 1)
+            {
+                // Paint Again starts the same car from an empty board.
+                Click("PaintAgainButton");
+                yield return null;
+                Assert.That(GameObject.Find("WinPanel"), Is.Null);
+                StringAssert.Contains("0/", GameObject.Find("Progress").GetComponent<Text>().text);
+                completed--;
+            }
             Click("BackButton");
             yield return null;
-            StringAssert.Contains($"{i + 1}/10 completed", GameObject.Find("CountryProgress").GetComponent<Text>().text);
+            StringAssert.Contains($"{completed}/10 completed", GameObject.Find("CountryProgress").GetComponent<Text>().text);
         }    }
 
     private static Vector2 ScreenCenter(Transform cell) =>

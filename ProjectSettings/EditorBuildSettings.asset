@@ -6,7 +6,13 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Splash.unity
+    guid: 5ffa5cea8f483364db3d0ac8383ff4e6
+  - enabled: 1
     path: Assets/Scenes/MainMenu.unity
     guid: b648849722b83cad391ef08df4d0c948
+  - enabled: 1
+    path: Assets/Scenes/Game.unity
+    guid: d3a9849edffeab145a2803d1cb08d12c
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -1,0 +1,33 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+using static UiFactory;
+
+internal static class WinPanel
+{
+    internal static RectTransform Show(Transform parent, Vehicle vehicle, Action paintAgain, Action mainMenu)
+    {
+        var box = ModalPanel.Create("WinPanel", parent, new(.07f, .18f), new(.93f, .82f), "Completed!", out var root);
+
+        var display = Panel("WinDisplay", box, new(.06f, .46f), new(.94f, .80f), ModalPanel.Cream);
+        var art = Region("WinArtwork", display, new(.04f, .04f), new(.96f, .96f));
+        var image = art.gameObject.AddComponent<RawImage>();
+        image.texture = vehicle.Preview();
+        image.raycastTarget = false;
+        var aspect = art.gameObject.AddComponent<AspectRatioFitter>();
+        aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+        aspect.aspectRatio = (float)vehicle.Width / vehicle.Height;
+
+        Label(Region("WinScore", box, new(.08f, .35f), new(.92f, .44f)),
+            $"{vehicle.Name}  -  {vehicle.CellCount}/{vehicle.CellCount} cells", 44, ModalPanel.Cream);
+
+        var again = MakeButton("PaintAgainButton", box, new(.10f, .19f), new(.90f, .32f), "Paint Again", paintAgain,
+            ModalPanel.Gold, ModalPanel.Ink);
+        again.gameObject.AddComponent<ButtonPunch>();
+        var menu = MakeButton("MainMenuButton", box, new(.10f, .04f), new(.90f, .17f), "Main Menu", mainMenu,
+            ModalPanel.Gold, ModalPanel.Ink);
+        menu.gameObject.AddComponent<ButtonPunch>();
+        menu.Select();
+        return root;
+    }
+}

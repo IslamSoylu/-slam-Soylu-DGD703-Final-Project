@@ -1,0 +1,79 @@
+using System;
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Lives on the SettingsPanel prefab, used by the main menu and the pause screen.
+public sealed class SettingsPanel : MonoBehaviour
+{
+    private const string VolumeKey = "PixelGarage.VolumeStep";
+    private const int Steps = 10;
+
+    [SerializeField] private RawImage[] volumeBars;
+    [SerializeField] private Button volumeDownButton;
+    [SerializeField] private Button volumeUpButton;
+    [SerializeField] private Button backButton;
+
+    internal Action Closed;
+    private bool closing;
+
+    internal static void ApplySavedVolume() =>
+        AudioListener.volume = (float)Mathf.Clamp(PlayerPrefs.GetInt(VolumeKey, Steps), 0, Steps) / Steps;
+
+    private void Awake()
+    {
+        foreach (var button in new[] { volumeDownButton, volumeUpButton, backButton })
+        {
+            if (!button.TryGetComponent<MenuButtonHover>(out _))
+                button.gameObject.AddComponent<MenuButtonHover>();
+            if (!button.TryGetComponent<ButtonPunch>(out _))
+                button.gameObject.AddComponent<ButtonPunch>();
+        }
+
+        volumeDownButton.onClick.AddListener(() => ChangeVolume(-1));
+        volumeUpButton.onClick.AddListener(() => ChangeVolume(1));
+        backButton.onClick.AddListener(Back);
+    }
+
+    internal void Open()
+    {
+        closing = false;
+        gameObject.SetActive(true);
+        ShowVolume();
+        backButton.Select();
+    }
+
+    internal void Close()
+    {
+        gameObject.SetActive(false);
+        Closed?.Invoke();
+    }
+
+    // Waits for the button punch before leaving.
+    private void Back()
+    {
+        if (closing)
+            return;
+
+        closing = true;
+        DOVirtual.DelayedCall(ButtonPunch.Duration, Close).SetLink(gameObject, LinkBehaviour.KillOnDisable);
+    }
+
+    private void ChangeVolume(int delta)
+    {
+        int step = Mathf.Clamp(PlayerPrefs.GetInt(VolumeKey, Steps) + delta, 0, Steps);
+        PlayerPrefs.SetInt(VolumeKey, step);
+        PlayerPrefs.Save();
+        ShowVolume();
+    }
+
+    private void ShowVolume()
+    {
+        ApplySavedVolume();
+        int step = Mathf.RoundToInt(AudioListener.volume * Steps);
+        for (int i = 0; i < volumeBars.Length; i++)
+            volumeBars[i].color = i < step
+                ? new Color32(255, 186, 91, 255)
+                : new Color32(91, 67, 96, 255);
+    }
+}

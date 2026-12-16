@@ -3,6 +3,8 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using DG.Tweening;
+using static UiFactory;
 
 public sealed class GaragePainting : MonoBehaviour
 {
@@ -28,7 +30,9 @@ public sealed class GaragePainting : MonoBehaviour
     private Text status;
     private Image[] cellImages;
     private Text[] cellLabels;
-    private Font font;
+    private RectTransform modal;
+    private SettingsPanel settings;
+    private Action escape;
     private Action close;
     private static readonly string[] CountryNames = { "German Cars", "Japanese Cars", "Italian Cars" };
     private static readonly Color32[][] FlagColors =
@@ -40,14 +44,14 @@ public sealed class GaragePainting : MonoBehaviour
     private static readonly Color Muted = new Color32(80, 96, 119, 255);
     private static readonly Color Border = new Color32(214, 225, 239, 255);
     private static readonly Color Stage = new Color32(230, 239, 248, 255);
-    private Action navigateBack;
 
     private static int CompletedCount => VehicleCatalog.German.Count(v => v.PaintedCount() == v.CellCount);
 
-    internal void Open(Transform canvas, Action onClose)
+    internal void Open(Transform canvas, SettingsPanel settingsPanel, Action onClose)
     {
         close = onClose;
-        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        settings = settingsPanel;
+        settings.Closed = ShowPause;
         overlay = Region("GarageOverlay", canvas, Vector2.zero, Vector2.one);
         overlay.SetAsLastSibling();
         overlay.gameObject.AddComponent<Image>().color = Color.white;
@@ -81,6 +85,10 @@ public sealed class GaragePainting : MonoBehaviour
     {
         LoadProgress(chosen);
         NewScreen("Painting", vehicle.Name, "Vehicles", () => ShowCountry(0));
+        ((RectTransform)screen.Find("Title")).anchorMax = new(.77f, .98f);
+        var pause = MakeButton("PauseButton", screen, new(.80f, .90f), new(.95f, .97f), "II", ShowPause, ModalPanel.Gold, ModalPanel.Ink);
+        pause.gameObject.AddComponent<ButtonPunch>();
+        escape = ShowPause;
         status = Label(Region("Progress", screen, new(.07f, .79f), new(.93f, .85f)), "", 35, Ink);
         zoom = 1;
         viewportSize = Vector2.zero;
@@ -211,8 +219,76 @@ public sealed class GaragePainting : MonoBehaviour
         dirty = true;
         DisplayCell(cell, number, image, label);
         UpdateStatus();
+        PopStatus();
         if (progress == total)
+        {
             Save();
+            ShowWin();
+        }
+    }
+
+    private void PopStatus()
+    {
+        status.rectTransform.DOKill(true);
+        status.rectTransform.DOPunchScale(Vector3.one * .12f, .2f, 8, .6f).SetLink(status.gameObject);
+    }
+
+    private void ShowPause()
+    {
+        CloseModal();
+        overlay.gameObject.SetActive(true);
+        modal = PausePanel.Show(overlay, Resume, ShowSettings, Close);
+        LockScreen(true);
+        escape = Resume;
+    }
+
+    private void Resume()
+    {
+        CloseModal();
+        LockScreen(false);
+        escape = ShowPause;
+    }
+
+    // The settings live on the garage background, behind the painting screens.
+    private void ShowSettings()
+    {
+        CloseModal();
+        overlay.gameObject.SetActive(false);
+        settings.Open();
+        escape = settings.Close;
+    }
+
+    private void ShowWin()
+    {
+        CloseModal();
+        modal = WinPanel.Show(overlay, vehicle, PaintAgain, Close);
+        LockScreen(true);
+        escape = () => ShowCountry(0);
+    }
+
+    private void PaintAgain()
+    {
+        PlayerPrefs.DeleteKey(vehicle.SaveKey);
+        PlayerPrefs.Save();
+        dirty = false;
+        ShowPainting(vehicle);
+    }
+
+    private void CloseModal()
+    {
+        if (modal == null)
+            return;
+
+        modal.gameObject.SetActive(false);
+        Destroy(modal.gameObject);
+        modal = null;
+    }
+
+    private void LockScreen(bool locked)
+    {
+        if (!screen.TryGetComponent<CanvasGroup>(out var group))
+            group = screen.gameObject.AddComponent<CanvasGroup>();
+        group.interactable = !locked;
     }
 
     private void DisplayCell(int cell, int number, Image image, Text label)
@@ -263,7 +339,7 @@ public sealed class GaragePainting : MonoBehaviour
         }
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            navigateBack?.Invoke();
+            escape?.Invoke();
         }
     }
 
@@ -274,7 +350,8 @@ public sealed class GaragePainting : MonoBehaviour
             screen.gameObject.SetActive(false);
             Destroy(screen.gameObject);
         }
-        navigateBack = back;
+        CloseModal();
+        escape = back;
         viewport = null;
         screen = Region(name, overlay, Vector2.zero, Vector2.one);
         MakeButton("BackButton", screen, new(.05f, .90f), new(.29f, .97f), backText, back, Surface, Ink).Select();
@@ -283,9 +360,7 @@ public sealed class GaragePainting : MonoBehaviour
 
     private void Close()
     {
-        overlay.gameObject.SetActive(false);
-        Destroy(overlay.gameObject);
-        Destroy(this);
+        Save();
         close();
     }
 
@@ -309,47 +384,6 @@ public sealed class GaragePainting : MonoBehaviour
     private void OnDestroy()
     {
         Save();
-    }
-
-    private static RectTransform Region(string name, Transform parent, Vector2 low, Vector2 high)
-    {
-        var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-        rect.SetParent(parent, false);
-        rect.anchorMin = low;
-        rect.anchorMax = high;
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-        return rect;
-    }
-
-    private Text Label(RectTransform rect, string value, int size, Color color, TextAnchor alignment = TextAnchor.MiddleCenter)
-    {
-        var label = rect.gameObject.AddComponent<Text>();
-        label.font = font;
-        label.text = value;
-        label.fontSize = size;
-        label.color = color;
-        label.alignment = alignment;
-        label.resizeTextForBestFit = true;
-        label.resizeTextMinSize = 1;
-        label.resizeTextMaxSize = size;
-        label.raycastTarget = false;
-        return label;
-    }
-
-    private Button MakeButton(string name, Transform parent, Vector2 low, Vector2 high, string caption, Action action, Color background, Color foreground)
-    {
-        var rect = Region(name, parent, low, high);
-        var image = rect.gameObject.AddComponent<Image>();
-        image.color = background;
-        var button = rect.gameObject.AddComponent<Button>();
-        button.targetGraphic = image;
-        var colors = button.colors;
-        colors.selectedColor = Color.white;
-        button.colors = colors;
-        button.onClick.AddListener(() => action());
-        if (caption.Length > 0)
-            Label(Region("Label", rect, new(.07f, .04f), new(.93f, .96f)), caption, 40, foreground);
-        return button;
     }
 
     private void ShowCollection()
@@ -454,15 +488,6 @@ public sealed class GaragePainting : MonoBehaviour
             else
                 Panel("FlagStripe", center, new(start, 0), new(end, 1), colors[i]);
         }
-    }
-
-    private static RectTransform Panel(string name, Transform parent, Vector2 low, Vector2 high, Color color)
-    {
-        var panel = Region(name, parent, low, high);
-        var image = panel.gameObject.AddComponent<Image>();
-        image.color = color;
-        image.raycastTarget = false;
-        return panel;
     }
 
     private void CollectionText(string name, Transform parent, Vector2 low, Vector2 high, string value, int size, Color color, bool bold = false)
