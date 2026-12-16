@@ -44,7 +44,7 @@ public sealed class PaintEffects : MonoBehaviour
         {
             lastBlip = now;
             audioSource.pitch = 1f + combo * .04f;
-            audioSource.PlayOneShot(blip, .35f);
+            audioSource.PlayOneShot(blip, .6f);
         }
     }
 

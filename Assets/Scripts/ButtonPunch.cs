@@ -12,6 +12,8 @@ public sealed class ButtonPunch : MonoBehaviour
 
     private void Punch()
     {
+        ClickSound.Play();
+
         // A click can deactivate its own panel before this listener runs.
         if (!isActiveAndEnabled)
             return;

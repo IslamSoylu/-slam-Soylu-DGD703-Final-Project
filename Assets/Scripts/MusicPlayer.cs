@@ -27,7 +27,7 @@ public sealed class MusicPlayer : MonoBehaviour
         source = host.AddComponent<AudioSource>();
         source.clip = Resources.Load<AudioClip>("Music_GarageLoop");
         source.loop = true;
-        source.volume = .6f;
+        source.volume = .9f;
         source.mute = !Enabled;
         source.Play();
     }

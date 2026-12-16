@@ -77,6 +77,7 @@ public sealed class SettingsPanel : MonoBehaviour
 
     private void ChangeMusic(bool on)
     {
+        ClickSound.Play();
         MusicPlayer.Enabled = on;
         ShowOptions();
         musicToggle.transform.DOKill(true);

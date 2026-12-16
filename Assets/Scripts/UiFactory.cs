@@ -62,7 +62,11 @@ internal static class UiFactory
         var colors = button.colors;
         colors.selectedColor = Color.white;
         button.colors = colors;
-        button.onClick.AddListener(() => action());
+        button.onClick.AddListener(() =>
+        {
+            ClickSound.Play();
+            action();
+        });
         if (caption.Length > 0)
             Label(Region("Label", rect, new(.07f, .04f), new(.93f, .96f)), caption, 40, foreground);
         return button;
