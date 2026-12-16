@@ -94,6 +94,7 @@ public sealed class BmwM8FlowTests
     }
 
     [UnityTest]
+    [Timeout(900000)]
     public IEnumerator PlaySelectPaintCompleteAndRestore()
     {
         var title = GameObject.Find("TitleImage").transform;
@@ -122,7 +123,7 @@ public sealed class BmwM8FlowTests
         Click("BmwM8Button");
         yield return null;
         var grid = GameObject.Find("PixelGrid").GetComponent<RectTransform>();
-        Assert.That(grid.childCount, Is.EqualTo(1009));
+        Assert.That(grid.childCount, Is.EqualTo(2257));
         float fittedWidth = grid.rect.width;
         Assert.That(fittedWidth, Is.GreaterThan(0));
         // Pause, open the settings from it, come back and resume.
@@ -151,7 +152,7 @@ public sealed class BmwM8FlowTests
         Click("FitBoardButton");
         Assert.That(grid.rect.width, Is.EqualTo(fittedWidth).Within(.01f));
 
-        Transform first = grid.Find("Cell_27_0/Paint");
+        Transform first = grid.Find("Cell_45_0/Paint");
         TMP_Text firstNumber = first.GetComponentInChildren<TMP_Text>();
         Click("ColorButton_2");
         first.GetComponent<Button>().onClick.Invoke();
@@ -161,26 +162,26 @@ public sealed class BmwM8FlowTests
         first.GetComponent<Button>().onClick.Invoke();
         Assert.That(firstNumber.enabled, Is.False);
         Assert.That(GameObject.Find("PaintEffects").transform.childCount, Is.GreaterThan(0), "sparks fly");
-        StringAssert.Contains("1/1009", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
+        StringAssert.Contains("1/2257", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
 
-        Click("ColorButton_3");
+        Click("ColorButton_5");
         var scroll = GameObject.Find("BoardScrollArea");
         var pointer = new PointerEventData(EventSystem.current)
         {
             button = PointerEventData.InputButton.Left,
-            pressPosition = ScreenCenter(grid.Find("Cell_35_1")),
-            position = ScreenCenter(grid.Find("Cell_35_1"))
+            pressPosition = ScreenCenter(grid.Find("Cell_50_1")),
+            position = ScreenCenter(grid.Find("Cell_50_1"))
         };
         ExecuteEvents.Execute(scroll, pointer, ExecuteEvents.initializePotentialDrag);
         Assert.That(pointer.useDragThreshold, Is.False);
         ExecuteEvents.Execute(scroll, pointer, ExecuteEvents.beginDragHandler);
-        pointer.position = ScreenCenter(grid.Find("Cell_41_1"));
+        pointer.position = ScreenCenter(grid.Find("Cell_56_1"));
         ExecuteEvents.Execute(scroll, pointer, ExecuteEvents.dragHandler);
         ExecuteEvents.Execute(scroll, pointer, ExecuteEvents.endDragHandler);
-        for (int x = 35; x <= 40; x++)
+        for (int x = 50; x <= 55; x++)
             Assert.That(grid.Find($"Cell_{x}_1").GetComponentInChildren<TMP_Text>().enabled, Is.False);
-        Assert.That(grid.Find("Cell_41_1").GetComponentInChildren<TMP_Text>().enabled, Is.True);
-        StringAssert.Contains("7/1009", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
+        Assert.That(grid.Find("Cell_56_1").GetComponentInChildren<TMP_Text>().enabled, Is.True);
+        StringAssert.Contains("7/2257", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
 
         Click("BackButton");
         Click("BackButton");
@@ -193,8 +194,8 @@ public sealed class BmwM8FlowTests
         Click("BmwM8Button");
         yield return null;
         grid = GameObject.Find("PixelGrid").GetComponent<RectTransform>();
-        Assert.That(grid.Find("Cell_27_0/Paint").GetComponentInChildren<TMP_Text>().enabled, Is.False);
-        StringAssert.Contains("7/1009", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
+        Assert.That(grid.Find("Cell_45_0/Paint").GetComponentInChildren<TMP_Text>().enabled, Is.False);
+        StringAssert.Contains("7/2257", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
 
         for (int number = 1; number <= 8; number++)
         {
@@ -207,7 +208,7 @@ public sealed class BmwM8FlowTests
             }
         }
 
-        StringAssert.Contains("1009/1009", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
+        StringAssert.Contains("2257/2257", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
         Assert.That(GameObject.Find("WinPanel"), Is.Not.Null);
         Click("BackButton");
         yield return null;

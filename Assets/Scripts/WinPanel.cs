@@ -12,11 +12,13 @@ internal static class WinPanel
         var display = Panel("WinDisplay", box, new(.06f, .46f), new(.94f, .80f), ModalPanel.Cream);
         var art = Region("WinArtwork", display, new(.04f, .04f), new(.96f, .96f));
         var image = art.gameObject.AddComponent<RawImage>();
-        image.texture = vehicle.Preview();
+        // The reward is the car's full artwork, not the coarse grid that was just painted.
+        var artwork = Resources.Load<Texture2D>($"UI_Card_{vehicle.Id}");
+        image.texture = artwork != null ? artwork : vehicle.Preview();
         image.raycastTarget = false;
         var aspect = art.gameObject.AddComponent<AspectRatioFitter>();
         aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-        aspect.aspectRatio = (float)vehicle.Width / vehicle.Height;
+        aspect.aspectRatio = (float)image.texture.width / image.texture.height;
 
         Label(Region("WinScore", box, new(.08f, .35f), new(.92f, .44f)),
             $"{vehicle.Name}  -  {vehicle.CellCount}/{vehicle.CellCount} cells", 44, ModalPanel.Cream);
