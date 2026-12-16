@@ -1,0 +1,133 @@
+using System.Collections;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+public sealed class BmwM8FlowTests
+{
+    private const string SaveKey = "PixelGarage.BmwM8.Paint.v1";
+    private string previousSave;
+
+    [UnitySetUp]
+    public IEnumerator SetUp()
+    {
+        previousSave = PlayerPrefs.GetString(SaveKey, null);
+        PlayerPrefs.DeleteKey(SaveKey);
+        yield return SceneManager.LoadSceneAsync("Main Menu");
+    }
+
+    [UnityTearDown]
+    public IEnumerator TearDown()
+    {
+        // Unload the garage before restoring the user's save so OnDestroy cannot overwrite it.
+        yield return SceneManager.LoadSceneAsync("Main Menu");
+        if (previousSave == null)
+            PlayerPrefs.DeleteKey(SaveKey);
+        else
+            PlayerPrefs.SetString(SaveKey, previousSave);
+        PlayerPrefs.Save();
+    }
+
+    [UnityTest]
+    public IEnumerator PlaySelectPaintCompleteAndRestore()
+    {
+        Click("Play");
+        Assert.That(GameObject.Find("Garage").GetComponent<Image>().color, Is.EqualTo(Color.white));
+        Assert.That(GameObject.Find("Collection artwork"), Is.Null);
+        foreach (string category in new[] { "Japanese Cars", "Italian Cars" })
+        {
+            Click(category);
+            Assert.That(GameObject.Find("Empty collection"), Is.Not.Null);
+            Assert.That(GameObject.Find("BMW M8"), Is.Null);
+            Click("Collections");
+        }
+        Assert.That(GameObject.Find("BMW M8"), Is.Null);
+        Click("German Cars");
+        var preview = GameObject.Find("BMW M8 preview").GetComponent<RawImage>().texture as Texture2D;
+        Assert.That(preview.width, Is.EqualTo(1774));
+        Assert.That(preview.height, Is.EqualTo(887));
+
+        Click("BMW M8");
+        yield return null;
+        var grid = GameObject.Find("Pixel grid").GetComponent<RectTransform>();
+        Assert.That(grid.childCount, Is.EqualTo(747));
+        float fittedWidth = grid.rect.width;
+        Assert.That(fittedWidth, Is.GreaterThan(0));
+        Click("Zoom in");
+        Assert.That(grid.rect.width, Is.GreaterThan(fittedWidth));
+        Click("Fit board");
+        Assert.That(grid.rect.width, Is.EqualTo(fittedWidth).Within(.01f));
+
+        Transform first = grid.Find("Cell 26,0/Paint");
+        Text firstNumber = first.GetComponentInChildren<Text>();
+        Click("Color 2");
+        first.GetComponent<Button>().onClick.Invoke();
+        Assert.That(firstNumber.enabled, Is.True);
+        Click("Color 1");
+        first.GetComponent<Button>().onClick.Invoke();
+        first.GetComponent<Button>().onClick.Invoke();
+        Assert.That(firstNumber.enabled, Is.False);
+        StringAssert.Contains("1/747", GameObject.Find("Progress").GetComponent<Text>().text);
+
+        Click("Color 5");
+        var scroll = GameObject.Find("Board scroll area");
+        var pointer = new PointerEventData(EventSystem.current)
+        {
+            button = PointerEventData.InputButton.Left,
+            pressPosition = ScreenCenter(grid.Find("Cell 27,0")),
+            position = ScreenCenter(grid.Find("Cell 27,0"))
+        };
+        ExecuteEvents.Execute(scroll, pointer, ExecuteEvents.initializePotentialDrag);
+        Assert.That(pointer.useDragThreshold, Is.False);
+        ExecuteEvents.Execute(scroll, pointer, ExecuteEvents.beginDragHandler);
+        pointer.position = ScreenCenter(grid.Find("Cell 33,0"));
+        ExecuteEvents.Execute(scroll, pointer, ExecuteEvents.dragHandler);
+        ExecuteEvents.Execute(scroll, pointer, ExecuteEvents.endDragHandler);
+        for (int x = 27; x <= 32; x++)
+            Assert.That(grid.Find($"Cell {x},0").GetComponentInChildren<Text>().enabled, Is.False);
+        Assert.That(grid.Find("Cell 33,0").GetComponentInChildren<Text>().enabled, Is.True);
+        StringAssert.Contains("7/747", GameObject.Find("Progress").GetComponent<Text>().text);
+
+        Click("Vehicles");
+        Click("Collections");
+        yield return null;
+        Click("Main menu");
+        yield return null;
+        Click("Play");
+        Click("German Cars");
+        Click("BMW M8");
+        yield return null;
+        grid = GameObject.Find("Pixel grid").GetComponent<RectTransform>();
+        Assert.That(grid.Find("Cell 26,0/Paint").GetComponentInChildren<Text>().enabled, Is.False);
+        StringAssert.Contains("7/747", GameObject.Find("Progress").GetComponent<Text>().text);
+
+        for (int number = 1; number <= 8; number++)
+        {
+            Click($"Color {number}");
+            foreach (Transform cell in grid)
+            {
+                var button = cell.GetComponentInChildren<Button>();
+                if (button.GetComponentInChildren<Text>().text == number.ToString())
+                    button.onClick.Invoke();
+            }
+        }
+
+        StringAssert.Contains("747/747", GameObject.Find("Progress").GetComponent<Text>().text);
+        Click("Vehicles");
+        yield return null;
+        StringAssert.Contains("1/10 completed", GameObject.Find("Country progress").GetComponent<Text>().text);
+    }
+
+    private static Vector2 ScreenCenter(Transform cell) =>
+        RectTransformUtility.WorldToScreenPoint(null, cell.position);
+
+    private static void Click(string name)
+    {
+        var button = GameObject.Find(name)?.GetComponent<Button>();
+        Assert.That(button, Is.Not.Null, name);
+        button.onClick.Invoke();
+    }
+}
