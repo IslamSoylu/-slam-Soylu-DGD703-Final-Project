@@ -21,7 +21,7 @@ internal sealed class Vehicle
     internal int Width => rows[0].Length;
     internal int Height => rows.Length;
     internal int CellCount { get; }
-    internal string SaveKey => $"PixelGarage.{Id}.Paint.v1";
+    internal string SaveKey => $"PixelGarage.{Id}.Paint.v2";
     internal int NumberAt(int x, int y) => rows[y][x] == '.' ? 0 : rows[y][x] - '0';
 
     internal int PaintedCount()
