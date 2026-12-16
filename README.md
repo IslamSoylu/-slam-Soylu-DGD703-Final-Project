@@ -101,7 +101,7 @@ Status: Planned / Wireframed / In Unity / Done
 
 ## 10. AI Use
 
-I used Claude and an AI image tool.
+I used Claude for code, project setup and sounds, and Google Gemini and other AI image tools for the car art.
 
 ## 11. Credits & Licences
 
