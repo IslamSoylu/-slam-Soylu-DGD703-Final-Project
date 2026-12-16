@@ -116,8 +116,8 @@ public sealed class BmwM8FlowTests
         Assert.That(GameObject.Find("BmwM8Button"), Is.Null);
         Click("GermanCars");
         var preview = GameObject.Find("BmwM8Preview").GetComponent<RawImage>().texture as Texture2D;
-        Assert.That(preview.width, Is.EqualTo(1774));
-        Assert.That(preview.height, Is.EqualTo(887));
+        Assert.That(preview.width, Is.EqualTo(1860));
+        Assert.That(preview.height, Is.EqualTo(845));
 
         Click("BmwM8Button");
         yield return null;
