@@ -68,9 +68,9 @@ References/  concept images
 | 1 | Splash | Logo, loading bar | Main Menu (auto) | In Unity |
 | 2 | Main Menu | Title, Play, Settings, Quit | Game, Settings | In Unity |
 | 3 | Settings | Volume steps, music toggle, quality dropdown, Back | Main Menu / Pause | In Unity |
-| 4 | Game HUD | Vehicle selection, painting board, progress, palette, zoom, Pause | Pause, Win | In Unity |
+| 4 | Game HUD | Vehicle selection, painting board, progress, palette, zoom, Clear, Pause | Pause, Win | In Unity |
 | 5 | Pause | Resume, Settings, Main Menu | Game, Settings, Main Menu | In Unity |
-| 6 | Win | Finished painting, cells painted, Paint Again, Main Menu | Game, Main Menu | In Unity |
+| 6 | Win | Finished painting, cells painted, Try Again, Main Menu | Game, Main Menu | In Unity |
 
 Status: Planned / Wireframed / In Unity / Done
 

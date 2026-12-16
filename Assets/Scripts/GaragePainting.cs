@@ -154,12 +154,13 @@ public sealed class GaragePainting : MonoBehaviour
             DisplayCell(cell, number, image, label);
         }
 
-        MakeButton("ZoomOutButton", screen, new(.06f, .155f), new(.22f, .225f), "−", () => SetZoom(zoom / 1.5f), Surface, Ink);
-        MakeButton("FitBoardButton", screen, new(.24f, .155f), new(.40f, .225f), "Fit", () => SetZoom(1), Surface, Ink);
-        MakeButton("ZoomInButton", screen, new(.42f, .155f), new(.58f, .225f), "+", () => SetZoom(zoom * 1.5f), Surface, Ink);
+        MakeButton("ZoomOutButton", screen, new(.05f, .155f), new(.175f, .225f), "−", () => SetZoom(zoom / 1.5f), Surface, Ink);
+        MakeButton("FitBoardButton", screen, new(.19f, .155f), new(.335f, .225f), "Fit", () => SetZoom(1), Surface, Ink);
+        MakeButton("ZoomInButton", screen, new(.35f, .155f), new(.475f, .225f), "+", () => SetZoom(zoom * 1.5f), Surface, Ink);
 
         Button panMode = null;
-        panMode = MakeButton("PanModeButton", screen, new(.60f, .155f), new(.94f, .225f), "Pan board", () =>
+        AddClearButton();
+        panMode = MakeButton("PanModeButton", screen, new(.49f, .155f), new(.745f, .225f), "Pan board", () =>
         {
             paintScroll.PanOnly = !paintScroll.PanOnly;
             panMode.GetComponentInChildren<TMP_Text>().text = paintScroll.PanOnly ? "Resume painting" : "Pan board";
@@ -284,6 +285,25 @@ public sealed class GaragePainting : MonoBehaviour
         modal = WinPanel.Show(overlay, vehicle, PaintAgain, Close);
         LockScreen(true);
         escape = () => ShowCountry(0);
+    }
+
+    // Clearing throws away a lot of work, so it takes a second press.
+    private void AddClearButton()
+    {
+        TMP_Text caption = null;
+        float armedUntil = 0;
+        var clear = MakeButton("ClearButton", screen, new(.76f, .155f), new(.95f, .225f), "Clear", () =>
+        {
+            if (Time.unscaledTime < armedUntil)
+            {
+                PaintAgain();
+                return;
+            }
+            armedUntil = Time.unscaledTime + 3;
+            caption.text = "Sure?";
+            DOVirtual.DelayedCall(3, () => caption.text = "Clear").SetLink(caption.gameObject);
+        }, ModalPanel.Gold, ModalPanel.Ink);
+        caption = clear.GetComponentInChildren<TMP_Text>();
     }
 
     private void PaintAgain()

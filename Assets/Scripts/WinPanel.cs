@@ -23,7 +23,7 @@ internal static class WinPanel
         Label(Region("WinScore", box, new(.08f, .35f), new(.92f, .44f)),
             $"{vehicle.Name}  -  {vehicle.CellCount}/{vehicle.CellCount} cells", 44, ModalPanel.Cream);
 
-        var again = MakeButton("PaintAgainButton", box, new(.10f, .19f), new(.90f, .32f), "Paint Again", paintAgain,
+        var again = MakeButton("PaintAgainButton", box, new(.10f, .19f), new(.90f, .32f), "Try Again", paintAgain,
             ModalPanel.Gold, ModalPanel.Ink);
         again.gameObject.AddComponent<ButtonPunch>();
         var menu = MakeButton("MainMenuButton", box, new(.10f, .04f), new(.90f, .17f), "Main Menu", mainMenu,

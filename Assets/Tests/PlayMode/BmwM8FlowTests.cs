@@ -164,6 +164,18 @@ public sealed class BmwM8FlowTests
         Assert.That(GameObject.Find("PaintEffects").transform.childCount, Is.GreaterThan(0), "sparks fly");
         StringAssert.Contains("1/2257", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
 
+        // Clear asks for a second press, then empties the board.
+        Click("ClearButton");
+        StringAssert.Contains("1/2257", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
+        Click("ClearButton");
+        yield return null;
+        StringAssert.Contains("0/2257", GameObject.Find("Progress").GetComponent<TMP_Text>().text);
+        grid = GameObject.Find("PixelGrid").GetComponent<RectTransform>();
+        first = grid.Find("Cell_45_0/Paint");
+        firstNumber = first.GetComponentInChildren<TMP_Text>();
+        Click("ColorButton_1");
+        first.GetComponent<Button>().onClick.Invoke();
+
         Click("ColorButton_5");
         var scroll = GameObject.Find("BoardScrollArea");
         var pointer = new PointerEventData(EventSystem.current)

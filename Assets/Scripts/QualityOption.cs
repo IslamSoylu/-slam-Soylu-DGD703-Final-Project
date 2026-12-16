@@ -7,6 +7,7 @@ internal static class QualityOption
 
     internal static void Choose(int level)
     {
+        ClickSound.Play();
         PlayerPrefs.SetInt(Key, level);
         PlayerPrefs.Save();
         QualitySettings.SetQualityLevel(level, true);
