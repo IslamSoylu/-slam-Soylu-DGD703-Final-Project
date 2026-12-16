@@ -413,6 +413,7 @@ GameObject:
   - component: {fileID: 10016}
   - component: {fileID: 10017}
   - component: {fileID: 10018}
+  - component: {fileID: 386106374}
   m_Layer: 5
   m_Name: TitleImage
   m_TagString: Untagged
@@ -2540,6 +2541,18 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &386106374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 10015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6441e94de3a7be140a3a8540bf23b065, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TitleBreath
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

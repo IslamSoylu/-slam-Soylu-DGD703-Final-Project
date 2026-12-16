@@ -34,7 +34,14 @@ public sealed class BmwM8FlowTests
     [UnityTest]
     public IEnumerator PlaySelectPaintCompleteAndRestore()
     {
+        var title = GameObject.Find("TitleImage").transform;
+        var play = GameObject.Find("PlayButton").transform;
+        yield return new WaitForSecondsRealtime(.5f);
+        Assert.That(title.localScale.x, Is.GreaterThan(1f), "title breathes");
         Click("PlayButton");
+        yield return new WaitForSecondsRealtime(.08f);
+        Assert.That(play.localScale.x, Is.GreaterThan(1.04f), "button punches");
+        yield return new WaitForSecondsRealtime(.4f);
         Assert.That(GameObject.Find("GarageOverlay").GetComponent<Image>().color, Is.EqualTo(Color.white));
         Assert.That(GameObject.Find("CollectionArtwork"), Is.Null);
         foreach (string category in new[] { "JapaneseCars", "ItalianCars" })
@@ -97,6 +104,7 @@ public sealed class BmwM8FlowTests
         Click("BackButton");
         yield return null;
         Click("PlayButton");
+        yield return new WaitForSecondsRealtime(.5f);
         Click("GermanCars");
         Click("BmwM8Button");
         yield return null;

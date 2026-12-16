@@ -47,6 +47,7 @@ Assets/
   Scenes/    MainMenu (Splash and Game are planned)
   Scripts/
   Art/UI/
+  Plugins/   DOTween
   Settings/  URP settings
   Tests/     PlayMode tests
 References/  concept images
@@ -74,8 +75,8 @@ Status: Planned / Wireframed / In Unity / Done
 
 | # | Where | Effect | Trigger | DOTween | Status |
 |---|---|---|---|---|---|
-| 1 | Main Menu buttons | Punch scale | Click | DOPunchScale | Planned |
-| 2 | Title | Breathing | Always (loop) | DOScale + Yoyo | Planned |
+| 1 | Main Menu buttons | Punch scale | Click | DOPunchScale | Done |
+| 2 | Title | Breathing | Always (loop) | DOScale + Yoyo | Done |
 | 3 | Splash bar | Fill, then punch | Scene start | DOFillAmount, DOPunchScale | Planned |
 | 4 | Progress text | Pop | Cell painted | DOPunchScale | Planned |
 | 5 | Win panel | Scale in + fade | Painting completed | DOScale, DOFade | Planned |
@@ -95,4 +96,5 @@ I used Claude.
 
 ## 11. Credits & Licences
 
-To be completed: source and licence of every image, font, sound and plugin.
+- [DOTween](https://dotween.demigiant.com) v1.3.045 by Demigiant, free version, [DOTween licence](https://dotween.demigiant.com/license.php).
+- Images, fonts and sounds: to be completed.

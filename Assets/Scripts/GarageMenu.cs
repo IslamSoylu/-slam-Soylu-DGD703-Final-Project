@@ -1,3 +1,5 @@
+using System;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -16,11 +18,15 @@ public class GarageMenu : MonoBehaviour
     private const string VolumeKey = "PixelGarage.VolumeStep";
     private int volumeStep;
     private GaragePainting garage;
+    private bool busy;
 
     private void Awake()
     {
         foreach (Button button in GetComponentsInChildren<Button>(true))
+        {
             button.gameObject.AddComponent<MenuButtonHover>();
+            button.gameObject.AddComponent<ButtonPunch>();
+        }
         SetVolume(PlayerPrefs.GetInt(VolumeKey, volumeBars.Length));
         if (!menuEvents.TryGetComponent<InputSystemUIInputModule>(out _))
             menuEvents.gameObject.AddComponent<InputSystemUIInputModule>();
@@ -28,7 +34,8 @@ public class GarageMenu : MonoBehaviour
 
     private void Update()
     {
-        if (mainControls.activeSelf)
+        // The idle pulse steps aside while the click punch is running.
+        if (mainControls.activeSelf && !DOTween.IsTweening(playButton))
         {
             float pulse = (1f - Mathf.Cos(Time.unscaledTime * Mathf.PI * 2f / 2.6f)) * 0.5f;
             playButton.localScale = Vector3.one * (1f + 0.035f * pulse);
@@ -38,7 +45,9 @@ public class GarageMenu : MonoBehaviour
             CloseSettings();
     }
 
-    public void Play()
+    public void Play() => AfterPunch(ShowGarage);
+
+    private void ShowGarage()
     {
         if (garage != null)
             return;
@@ -73,21 +82,41 @@ public class GarageMenu : MonoBehaviour
                 : new Color32(91, 67, 96, 255);
     }
 
-    public void OpenSettings()
+    public void OpenSettings() => AfterPunch(ShowSettings);
+
+    private void ShowSettings()
     {
         mainControls.SetActive(false);
         settingsPanel.SetActive(true);
         backButton.Select();
     }
 
-    public void CloseSettings()
+    public void CloseSettings() => AfterPunch(HideSettings);
+
+    private void HideSettings()
     {
         settingsPanel.SetActive(false);
         mainControls.SetActive(true);
         settingsButton.Select();
     }
 
-    public void Quit()
+    public void Quit() => AfterPunch(ExitGame);
+
+    // Lets the button punch be seen before the screen changes, and ignores double clicks meanwhile.
+    private void AfterPunch(Action action)
+    {
+        if (busy)
+            return;
+
+        busy = true;
+        DOVirtual.DelayedCall(ButtonPunch.Duration, () =>
+        {
+            busy = false;
+            action();
+        }).SetLink(gameObject);
+    }
+
+    private void ExitGame()
     {
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
