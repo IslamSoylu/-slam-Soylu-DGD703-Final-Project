@@ -7,7 +7,7 @@ internal static class WinPanel
 {
     internal static RectTransform Show(Transform parent, Vehicle vehicle, Action paintAgain, Action mainMenu)
     {
-        var box = ModalPanel.Create("WinPanel", parent, new(.07f, .18f), new(.93f, .82f), "Completed!", out var root);
+        var box = ModalPanel.Create("WinPanel", parent, new(.07f, .18f), new(.93f, .82f), "Congratulations!", out var root);
 
         var display = Panel("WinDisplay", box, new(.06f, .46f), new(.94f, .80f), ModalPanel.Cream);
         var art = Region("WinArtwork", display, new(.04f, .04f), new(.96f, .96f));
@@ -21,7 +21,7 @@ internal static class WinPanel
         aspect.aspectRatio = (float)image.texture.width / image.texture.height;
 
         Label(Region("WinScore", box, new(.08f, .35f), new(.92f, .44f)),
-            $"{vehicle.Name}  -  {vehicle.CellCount}/{vehicle.CellCount} cells", 44, ModalPanel.Cream);
+            $"You painted the {vehicle.Name}!", 44, ModalPanel.Cream);
 
         var again = MakeButton("PaintAgainButton", box, new(.10f, .19f), new(.90f, .32f), "Try Again", paintAgain,
             ModalPanel.Gold, ModalPanel.Ink);
@@ -30,6 +30,7 @@ internal static class WinPanel
             ModalPanel.Gold, ModalPanel.Ink);
         menu.gameObject.AddComponent<ButtonPunch>();
         menu.Select();
+        Celebration.Confetti(root);
         return root;
     }
 }

@@ -17,6 +17,7 @@ public sealed class SplashLoader : MonoBehaviour
             .Append(loadingFill.DOFillAmount(1, 1.6f).SetEase(Ease.InOutSine))
             .Append(loadingBar.DOPunchScale(Vector3.one * .12f, .35f, 8, .6f))
             .AppendInterval(.15f)
+            .Append(loadingBar.GetComponentInParent<Canvas>().gameObject.AddComponent<CanvasGroup>().DOFade(0, .4f))
             .SetUpdate(true)
             .SetLink(gameObject)
             .OnComplete(() => SceneManager.LoadScene("MainMenu"));

@@ -16,7 +16,12 @@ public sealed class GaragePainting : MonoBehaviour
     private Vehicle vehicle;
     private int width;
     private int height;
-    private readonly Image[] swatchFrames = new Image[8];
+    private readonly RectTransform[] swatches = new RectTransform[8];
+    private readonly int[] remaining = new int[8];
+    private RectTransform progressFill;
+    private TextMeshProUGUI progressPercent;
+    private int streak;
+    private float lastStroke;
     private char[] painted;
     private int total;
     private int progress;
@@ -75,6 +80,8 @@ public sealed class GaragePainting : MonoBehaviour
         progress = 0;
         selected = 1;
         dirty = false;
+        streak = 0;
+        Array.Clear(remaining, 0, remaining.Length);
         string saved = PlayerPrefs.GetString(vehicle.SaveKey);
         painted = new string('0', width * height).ToCharArray();
         for (int i = 0; i < painted.Length; i++)
@@ -86,6 +93,8 @@ public sealed class GaragePainting : MonoBehaviour
                 painted[i] = '1';
                 progress++;
             }
+            else
+                remaining[vehicle.NumberAt(i % width, i / width) - 1]++;
         }
     }
 
@@ -94,10 +103,11 @@ public sealed class GaragePainting : MonoBehaviour
         LoadProgress(chosen);
         NewScreen("Painting", vehicle.Name, "Vehicles", () => ShowCountry(0));
         ((RectTransform)screen.Find("Title")).anchorMax = new(.77f, .98f);
-        var pause = MakeButton("PauseButton", screen, new(.80f, .90f), new(.95f, .97f), "II", ShowPause, ModalPanel.Gold, ModalPanel.Ink);
+        var pause = MakeButton("PauseButton", screen, new(.80f, .90f), new(.95f, .97f), "Pause", ShowPause, ModalPanel.Gold, ModalPanel.Ink);
         pause.gameObject.AddComponent<ButtonPunch>();
         escape = ShowPause;
-        status = Label(Region("Progress", screen, new(.07f, .79f), new(.93f, .85f)), "", 35, ModalPanel.Cream);
+        status = Label(Region("Progress", screen, new(.07f, .822f), new(.93f, .868f)), "", 35, ModalPanel.Cream);
+        AddProgressBar();
         zoom = 1;
         viewportSize = Vector2.zero;
 
@@ -171,13 +181,15 @@ public sealed class GaragePainting : MonoBehaviour
         {
             int number = i + 1;
             var frame = Region($"Swatch_{number}", screen, new(.05f + i * .113f, .045f), new(.151f + i * .113f, .135f));
-            swatchFrames[i] = frame.gameObject.AddComponent<Image>();
+            swatches[i] = frame;
             Color background = vehicle.Palette[i];
-            var swatch = MakeButton($"ColorButton_{number}", frame, new(.075f, .075f), new(.925f, .925f),
+            var swatch = MakeButton($"ColorButton_{number}", frame, new(.04f, .12f), new(.96f, .98f),
                 number.ToString(), () => SelectColor(number), background, background.grayscale > .55f ? Ink : Color.white);
             swatch.GetComponentInChildren<TMP_Text>().font = NumberFont;
             if (number == selected)
                 selectedSwatch = swatch;
+            if (remaining[i] == 0)
+                MarkColorDone(number);
         }
         SelectColor(selected);
         selectedSwatch.Select();
@@ -239,6 +251,11 @@ public sealed class GaragePainting : MonoBehaviour
         painted[cell] = '1';
         progress++;
         dirty = true;
+        if (--remaining[number - 1] == 0)
+            MarkColorDone(number);
+        ShowProgressBar(true);
+        if (progress < total)
+            CountCombo();
         DisplayCell(cell, number, image, label);
         effects.Play(image.rectTransform, vehicle.Palette[number - 1]);
         UpdateStatus();
@@ -356,9 +373,77 @@ public sealed class GaragePainting : MonoBehaviour
     private void SelectColor(int number)
     {
         selected = number;
-        for (int i = 0; i < swatchFrames.Length; i++)
-            swatchFrames[i].color = i + 1 == selected ? Blue : Surface;
+        // The chosen color grows and gets a marker under it; there is no frame around the others.
+        for (int i = 0; i < swatches.Length; i++)
+        {
+            bool chosen = i + 1 == selected;
+            var old = swatches[i].Find("SelectedMarker");
+            if (old != null)
+            {
+                old.name = "OldMarker";
+                Destroy(old.gameObject);
+            }
+            if (chosen)
+                Panel("SelectedMarker", swatches[i], new(.12f, -.04f), new(.88f, .06f), Blue);
+            swatches[i].DOKill();
+            swatches[i].DOScale(chosen ? 1.2f : 1f, .15f).SetEase(Ease.OutBack).SetUpdate(true).SetLink(swatches[i].gameObject);
+        }
         UpdateStatus();
+    }
+
+    // A finished color goes dark and gets a tick.
+    private void MarkColorDone(int number)
+    {
+        var button = swatches[number - 1].GetChild(0);
+        if (button.Find("DoneShade") != null)
+            return;
+
+        var shade = Panel("DoneShade", button, Vector2.zero, Vector2.one, new Color32(20, 13, 34, 185));
+        TickStroke(shade, new(.36f, .40f), .26f, -45);
+        TickStroke(shade, new(.60f, .50f), .52f, 45);
+        shade.DOPunchScale(Vector3.one * .2f, .3f).SetUpdate(true).SetLink(shade.gameObject);
+    }
+
+    private static void TickStroke(Transform parent, Vector2 center, float length, float angle)
+    {
+        var stroke = Panel("Tick", parent, center, center, new Color32(120, 235, 140, 255));
+        stroke.sizeDelta = new Vector2(length * 110, 13);
+        stroke.localEulerAngles = new Vector3(0, 0, angle);
+    }
+
+    private void AddProgressBar()
+    {
+        var bar = Panel("CompleteBar", screen, new(.07f, .792f), new(.93f, .815f), Ink);
+        progressFill = Panel("CompleteFill", bar, Vector2.zero, new(0, 1), new Color32(96, 214, 160, 255));
+        progressPercent = Label(Region("CompletePercent", bar, Vector2.zero, Vector2.one), "", 34, Color.white);
+        ShowProgressBar(false);
+    }
+
+    private void ShowProgressBar(bool animate)
+    {
+        var target = new Vector2(total > 0 ? (float)progress / total : 0, 1);
+        progressFill.DOKill();
+        if (animate)
+            progressFill.DOAnchorMax(target, .2f).SetUpdate(true).SetLink(progressFill.gameObject);
+        else
+            progressFill.anchorMax = target;
+        progressPercent.text = $"{progress * 100 / Mathf.Max(1, total)}% complete";
+    }
+
+    // Cells painted without a pause build a combo that is praised on screen.
+    private void CountCombo()
+    {
+        float now = Time.unscaledTime;
+        streak = now - lastStroke < .8f ? streak + 1 : 1;
+        lastStroke = now;
+
+        string word = streak == 10 ? "Nice!"
+            : streak == 25 ? "Great!"
+            : streak == 50 ? "Excellent!"
+            : streak % 100 == 0 ? "Amazing!"
+            : null;
+        if (word != null)
+            Celebration.Praise(screen, word);
     }
 
     private void UpdateStatus()

@@ -68,10 +68,10 @@ Video/       gameplay video
 
 | # | Screen | What's on it | Goes to | Status |
 |---|---|---|---|---|
-| 1 | Splash | Logo, loading bar | Main Menu (auto) | In Unity |
+| 1 | Splash | Logo, loading bar, fade out | Main Menu (auto) | In Unity |
 | 2 | Main Menu | Title, Play, Settings, Quit | Game, Settings | In Unity |
 | 3 | Settings | Volume steps, music toggle, quality dropdown, Back | Main Menu / Pause | In Unity |
-| 4 | Game HUD | Vehicle selection, painting board, progress, palette, zoom, Clear, Pause | Pause, Win | In Unity |
+| 4 | Game HUD | Vehicle selection, painting board, progress text and completion bar, palette, zoom, Clear, Pause | Pause, Win | In Unity |
 | 5 | Pause | Resume, Settings, Main Menu | Game, Settings, Main Menu | In Unity |
 | 6 | Win | Finished painting, cells painted, Try Again, Main Menu | Game, Main Menu | In Unity |
 
@@ -89,15 +89,29 @@ Status: Planned / Wireframed / In Unity / Done
 | 6 | Painted cell | Pop, sparks and a soft blip | Tap or drag painting | DOScale, DOAnchorPos, DOFade | Done |
 | 7 | Splash logo | Drop in + fade | Scene start | DOAnchorPosY, DOFade | Done |
 | 8 | Settings panel | Pop in, shrink out | Open / Back | DOScale, DOFade | Done |
+| 9 | Splash screen | Fade out | Loading bar full | DOFade | Done |
+| 10 | Selected color | Grow | Color picked | DOScale | Done |
+| 11 | Finished color | Tick pop | Last cell of a color | DOPunchScale | Done |
+| 12 | Completion bar | Smooth fill | Cell painted | DOAnchorMax | Done |
+| 13 | Combo words | Pop and fade | Long paint stroke | DOScale, DOFade | Done |
+| 14 | Confetti | Falling and spinning | Car completed | DOAnchorMin, DORotate | Done |
 
 ## 9. Playtest
 
 (Filled in class on 17 December.)
 
-- Tester:
+- Testers: Enes Yoraz, Kezban Zeynep Şen, Mustafa Küçükbaş
 - What confused them:
+  - The pause button "II" looked like the Roman numeral 2.
+  - It was not clear which color was selected or which colors were already finished.
 - What they liked:
+- What they asked for: a tick on finished colors, a bigger reward when a car is completed, combo feedback while drag painting and a completion bar.
 - What I changed after the test:
+  - The pause button now says "Pause".
+  - Finished colors turn dark and get a tick. The selected color grows and has a marker; the frames around the colors are gone.
+  - Completing a car shows a congratulations message, confetti and a fanfare.
+  - Long paint strokes show "Nice!", "Great!", "Excellent!" and "Amazing!".
+  - A completion bar shows the painted percentage.
 
 ## 10. AI Use
 
