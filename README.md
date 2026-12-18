@@ -70,7 +70,7 @@ Video/       gameplay video
 |---|---|---|---|---|
 | 1 | Splash | Logo, loading bar, fade out | Main Menu (auto) | In Unity |
 | 2 | Main Menu | Title, Play, Settings, Quit | Game, Settings | In Unity |
-| 3 | Settings | Volume steps, music toggle, quality dropdown, Back | Main Menu / Pause | In Unity |
+| 3 | Settings | Volume slider, music toggle, quality dropdown, Back | Main Menu / Pause | In Unity |
 | 4 | Game HUD | Vehicle selection, painting board, progress text and completion bar, palette, zoom, Clear, Pause | Pause, Win | In Unity |
 | 5 | Pause | Resume, Settings, Main Menu | Game, Settings, Main Menu | In Unity |
 | 6 | Win | Finished painting, cells painted, Try Again, Main Menu | Game, Main Menu | In Unity |
@@ -105,8 +105,9 @@ Status: Planned / Wireframed / In Unity / Done
   - The pause button "II" looked like the Roman numeral 2.
   - It was not clear which color was selected or which colors were already finished.
 - What they liked: the pixel art car images and the combo feedback while drag painting.
-- What they asked for: a tick on finished colors, a bigger reward when a car is completed, combo feedback while drag painting and a completion bar.
+- What they asked for: a tick on finished colors, a bigger reward when a car is completed, combo feedback while drag painting and a completion bar, a clearer volume label and a volume control that can be held and dragged.
 - What I changed after the test:
+  - The volume label is now readable text with a percentage, and the volume bar can be held and dragged like a slider.
   - The pause button now says "Pause".
   - Finished colors turn dark and get a tick. The selected color grows and has a marker; the frames around the colors are gone.
   - Completing a car shows a congratulations message, confetti and a fanfare.
