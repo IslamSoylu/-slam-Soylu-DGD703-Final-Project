@@ -104,7 +104,7 @@ Status: Planned / Wireframed / In Unity / Done
 - What confused them:
   - The pause button "II" looked like the Roman numeral 2.
   - It was not clear which color was selected or which colors were already finished.
-- What they liked:
+- What they liked: the pixel art car images and the combo feedback while drag painting.
 - What they asked for: a tick on finished colors, a bigger reward when a car is completed, combo feedback while drag painting and a completion bar.
 - What I changed after the test:
   - The pause button now says "Pause".
